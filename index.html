@@ -4,113 +4,115 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Twemoji Game</title>
+<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
-canvas{display:block;width:100vw;height:100vh}
-#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);padding:6px 18px;border-radius:20px;font-weight:bold;font-size:15px;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-#over{position:fixed;inset:0;background:rgba(0,0,0,.8);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fff;padding:6px 18px;border-radius:20px;font-weight:bold;font-size:15px;z-index:20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#p-wrap{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:15}
+#hp-box{background:rgba(0,0,0,.75);color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:5px;margin-bottom:3px;text-align:center}
+#hp-bg{width:64px;height:5px;background:#444;border-radius:3px;overflow:hidden;margin-top:2px}
+#hp-bar{width:100%;height:100%;background:#2ecc71}
+#player{width:54px;height:54px;font-size:48px;line-height:54px;text-align:center}
+#player img{width:54px;height:54px;display:block}
+.ent{position:absolute;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
+.ent img{width:100%;height:100%;display:block}
+#over{position:fixed;inset:0;background:rgba(0,0,0,.8);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50}
 #btn{background:#2ecc71;color:#fff;border:none;padding:12px 32px;font-size:18px;font-weight:bold;border-radius:25px;margin-top:16px}
 #credit{position:fixed;bottom:6px;right:10px;font-size:10px;color:#333;opacity:.6;pointer-events:none}
+@keyframes blink{50%{opacity:.2}}
+.inv{animation:blink .15s infinite}
 </style>
 </head>
 <body>
-<div id="hud">スコア: <span id="sc">0</span> pt</div>
-<canvas id="c"></canvas>
-<div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
-<div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
+<div id="game">
+  <div id="hud">スコア: <span id="sc">0</span> pt</div>
+  <div id="flag" class="ent" style="width:28px;height:28px;font-size:24px;display:none">🚩</div>
+  <div id="p-wrap">
+    <div id="hp-box">HP <span id="hp-t">1000</span>/1000<div id="hp-bg"><div id="hp-bar"></div></div></div>
+    <div id="player">🧍‍♂️</div>
+  </div>
+  <div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
+  <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
+</div>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d'),scEl=document.getElementById('sc'),over=document.getElementById('over'),fsc=document.getElementById('fsc'),btn=document.getElementById('btn');
-function resize(){c.width=innerWidth;c.height=innerHeight;}
-resize();addEventListener('resize',resize);
+const OPT={folder:'svg',ext:'.svg',base:'https://jsdelivr.net'};
+function parse(el){if(typeof twemoji!=='undefined')twemoji.parse(el,OPT);}
+parse(document.body);
 
-const BASE='https://githubusercontent.com';
-const codes={man:'1f9cd-200d-2642',ene:'1f47e',bul:'2728',flag:'1f6a9',boom:'1f4a5'};
-const imgs={};
-for(const k in codes){const i=new Image();i.src=BASE+codes[k]+'.png';imgs[k]=i;}
+const game=document.getElementById('game'),pWrap=document.getElementById('p-wrap'),flag=document.getElementById('flag'),hpT=document.getElementById('hp-t'),hpBar=document.getElementById('hp-bar'),scEl=document.getElementById('sc'),over=document.getElementById('over'),fsc=document.getElementById('fsc'),btn=document.getElementById('btn');
+let hp=1000,sc=0,dead=false,inv=0,px=innerWidth/2,py=innerHeight/2,tx=px,ty=py,mov=false;
+let bul=[],ene=[],tShot=0,tSpn=0;
+pWrap.style.left=px+'px';pWrap.style.top=py+'px';
 
-let hp=1000,sc=0,dead=false,inv=0,px=c.width/2,py=c.height/2,tx=px,ty=py,mov=false;
-let bul=[],ene=[],fx=[],tShot=0,tSpn=0;
+function make(char,s,x,y){
+  const d=document.createElement('div');
+  d.className='ent';d.textContent=char;
+  d.style.width=s+'px';d.style.height=s+'px';d.style.fontSize=(s*0.85)+'px';d.style.lineHeight=s+'px';
+  d.style.left=x+'px';d.style.top=y+'px';
+  game.appendChild(d);parse(d);return d;
+}
 
-c.addEventListener('pointerdown',e=>{
-  if(dead)return;
+game.addEventListener('pointerdown',e=>{
+  if(dead||e.target===btn)return;
   tx=e.clientX;ty=e.clientY;mov=true;
+  flag.style.left=tx+'px';flag.style.top=(ty-10)+'px';flag.style.display='block';
 });
-btn.addEventListener('click',()=>{
-  hp=1000;sc=0;dead=false;inv=0;scEl.textContent=0;
-  px=c.width/2;py=c.height/2;mov=false;bul=[];ene=[];fx=[];
+btn.addEventListener('click',e=>{
+  e.stopPropagation();hp=1000;sc=0;dead=false;inv=0;
+  hpT.textContent=1000;hpBar.style.width='100%';hpBar.style.background='#2ecc71';scEl.textContent=0;
+  px=innerWidth/2;py=innerHeight/2;mov=false;flag.style.display='none';
+  pWrap.style.left=px+'px';pWrap.style.top=py+'px';pWrap.classList.remove('inv');
+  bul.forEach(b=>b.el.remove());ene.forEach(n=>n.el.remove());bul=[];ene=[];
   over.style.display='none';
 });
 
-function drawImg(img,x,y,s){
-  if(img.complete&&img.naturalWidth>0)ctx.drawImage(img,x-s/2,y-s/2,s,s);
-}
-
 function loop(t){
-  ctx.clearRect(0,0,c.width,c.height);
   if(!dead){
     if(mov){
       const dx=tx-px,dy=ty-py,d=Math.hypot(dx,dy);
-      if(d<=4.5){px=tx;py=ty;mov=false;}
+      if(d<=4.5){px=tx;py=ty;mov=false;flag.style.display='none';}
       else{px+=dx/d*4.5;py+=dy/d*4.5;}
+      pWrap.style.left=px+'px';pWrap.style.top=py+'px';
     }
-    if(t-tSpn>1200){
+    if(t-tSpn>1300&&ene.length<15){
       tSpn=t;const s=Math.floor(Math.random()*4);
-      const x=s===1?c.width+20:s===3?-20:Math.random()*c.width;
-      const y=s===0?-20:s===2?c.height+20:Math.random()*c.height;
-      ene.push({x,y});
+      const x=s===1?innerWidth+20:s===3?-20:Math.random()*innerWidth;
+      const y=s===0?-20:s===2?innerHeight+20:Math.random()*innerHeight;
+      ene.push({x,y,el:make('👾',46,x,y)});
     }
     if(t-tShot>450&&ene.length>0){
-      tShot=t;let near=ene[0],md=1e9;
+      tShot=t;let near=ene,md=1e9;
       for(const n of ene){const d=Math.hypot(n.x-px,n.y-py);if(d<md){md=d;near=n;}}
       const dx=near.x-px,dy=near.y-py,d=Math.hypot(dx,dy)||1;
-      bul.push({x:px,y:py,vx:dx/d*9,vy:dy/d*9});
+      bul.push({x:px,y:py,vx:dx/d*9,vy:dy/d*9,el:make('✨',24,px,py)});
     }
     for(let i=bul.length-1;i>=0;i--){
-      const b=bul[i];b.x+=b.vx;b.y+=b.vy;
-      if(b.x<-40||b.x>c.width+40||b.y<-40||b.y>c.height+40)bul.splice(i,1);
+      const b=bul[i];b.x+=b.vx;b.y+=b.vy;b.el.style.left=b.x+'px';b.el.style.top=b.y+'px';
+      if(b.x<-40||b.x>innerWidth+40||b.y<-40||b.y>innerHeight+40){b.el.remove();bul.splice(i,1);}
     }
     for(let i=ene.length-1;i>=0;i--){
       const n=ene[i],dx=px-n.x,dy=py-n.y,d=Math.hypot(dx,dy)||1;
-      n.x+=dx/d*2;n.y+=dy/d*2;
+      n.x+=dx/d*2;n.y+=dy/d*2;n.el.style.left=n.x+'px';n.el.style.top=n.y+'px';
       let hit=false;
       for(let j=bul.length-1;j>=0;j--){
         const b=bul[j];
         if(Math.hypot(n.x-b.x,n.y-b.y)<30){
-          fx.push({x:n.x,y:n.y,t:t});
-          ene.splice(i,1);bul.splice(j,1);
+          const fx=make('💥',38,n.x,n.y);setTimeout(()=>fx.remove(),200);
+          n.el.remove();ene.splice(i,1);b.el.remove();bul.splice(j,1);
           sc++;scEl.textContent=sc;hit=true;break;
         }
       }
       if(!hit&&d<34&&t>inv){
         hp=Math.max(0,hp-100);inv=t+900;
+        hpT.textContent=hp;hpBar.style.width=(hp/10)+'%';
+        hpBar.style.background=hp>500?'#2ecc71':hp>200?'#f1c40f':'#e74c3c';
         if(hp<=0){dead=true;mov=false;fsc.textContent='獲得スコア: '+sc+' pt';over.style.display='flex';}
+        else{pWrap.classList.add('inv');setTimeout(()=>pWrap.classList.remove('inv'),900);}
       }
     }
   }
-
-  if(mov)drawImg(imgs.flag,tx,ty-10,28);
-  for(const b of bul)drawImg(imgs.bul,b.x,b.y,24);
-  for(const n of ene)drawImg(imgs.ene,n.x,n.y,46);
-  for(let i=fx.length-1;i>=0;i--){
-    if(t-fx[i].t>200)fx.splice(i,1);
-    else drawImg(imgs.boom,fx[i].x,fx[i].y,40);
-  }
-
-  ctx.save();
-  if(t<inv&&Math.floor(t/80)%2===0)ctx.globalAlpha=0.3;
-  const bob=mov?Math.sin(t/60)*4:0;
-  drawImg(imgs.man,px,py+bob,56);
-  ctx.restore();
-
-  ctx.fillStyle='rgba(0,0,0,0.7)';
-  ctx.fillRect(px-34,py-52,68,20);
-  ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';
-  ctx.fillText('HP '+hp+'/1000',px,py-41);
-  ctx.fillStyle='#444';ctx.fillRect(px-30,py-38,60,4);
-  ctx.fillStyle=hp>500?'#2ecc71':hp>200?'#f1c40f':'#e74c3c';
-  ctx.fillRect(px-30,py-38,60*(hp/1000),4);
-
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
