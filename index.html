@@ -25,7 +25,7 @@ function resize(){c.width=innerWidth;c.height=innerHeight;}
 resize();addEventListener('resize',resize);
 
 const BASE='https://githubusercontent.com';
-const codes={man:'1f9cd-200d-2642-fe0f',ene:'1f47e',bul:'2728',flag:'1f6a9',boom:'1f4a5'};
+const codes={man:'1f9cd-200d-2642',ene:'1f47e',bul:'2728',flag:'1f6a9',boom:'1f4a5'};
 const imgs={};
 for(const k in codes){const i=new Image();i.src=BASE+codes[k]+'.png';imgs[k]=i;}
 
@@ -97,7 +97,6 @@ function loop(t){
     else drawImg(imgs.boom,fx[i].x,fx[i].y,40);
   }
 
-  // プレイヤーとHPバー描画
   ctx.save();
   if(t<inv&&Math.floor(t/80)%2===0)ctx.globalAlpha=0.3;
   const bob=mov?Math.sin(t/60)*4:0;
