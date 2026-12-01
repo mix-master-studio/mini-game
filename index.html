@@ -6,17 +6,11 @@
 <title>🧍‍♂️ Twemoji アクションミニゲーム</title>
 <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 <style>
-  @font-face {
-    font-family: 'TwemojiUnified';
-    src: url('https://jsdelivr.net') format('truetype');
-    font-display: swap;
-  }
-
   * {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
-    font-family: 'TwemojiUnified', sans-serif;
+    font-family: sans-serif;
   }
 
   body {
@@ -290,9 +284,7 @@
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    applyTwemoji(document.body);
-  });
+  applyTwemoji(document.body);
 
   const gameArea = document.getElementById('game-area');
   const playerWrapper = document.getElementById('player-wrapper');
