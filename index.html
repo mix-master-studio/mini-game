@@ -4,18 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>🧍‍♂️ お散歩ミニゲーム</title>
+<!-- Twemoji公式スクリプト -->
+<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 <style>
+  /* どの端末でも絵文字をTwemojiに完全統一するWebフォント定義 */
+  @font-face {
+    font-family: 'TwemojiUnified';
+    src: url('https://jsdelivr.net') format('truetype');
+    font-display: swap;
+  }
+
   * {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
+    font-family: 'TwemojiUnified', sans-serif;
   }
+
   body {
     margin: 0;
     overflow: hidden;
     background-color: #a8e6cf;
-    font-family: sans-serif;
   }
+
   #game-area {
     position: relative;
     width: 100vw;
@@ -23,12 +34,13 @@
     cursor: pointer;
     overflow: hidden;
   }
+
   #guide {
     position: absolute;
     top: 16px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.9);
     padding: 8px 18px;
     border-radius: 20px;
     font-size: 14px;
@@ -37,38 +49,72 @@
     pointer-events: none;
     box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
+
+  /* ガイド内のTwemoji画像サイズ調整 */
+  #guide img.emoji {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+  }
+
   /* キャラクター（🧍‍♂️） */
   #player {
     position: absolute;
     width: 64px;
     height: 64px;
+    font-size: 56px;
+    line-height: 64px;
+    text-align: center;
     transform: translate(-50%, -50%);
     pointer-events: none;
     z-index: 10;
   }
-  /* 歩くときのペンギン歩き風アニメーション */
+
+  #player img.emoji {
+    width: 64px;
+    height: 64px;
+    display: block;
+  }
+
+  /* 歩くときのアニメーション */
   @keyframes waddle {
     0%   { transform: translate(-50%, -50%) rotate(-12deg); }
     50%  { transform: translate(-50%, -62%) rotate(0deg); }
     100% { transform: translate(-50%, -50%) rotate(12deg); }
   }
+
   .walking {
     animation: waddle 0.22s infinite alternate ease-in-out;
   }
+
   .idle {
     transform: translate(-50%, -50%) rotate(0deg);
   }
-  /* タップした場所の目印（旗） */
+
+  /* タップした場所の目印（🚩） */
   #target-marker {
     position: absolute;
     width: 32px;
     height: 32px;
+    font-size: 28px;
+    line-height: 32px;
+    text-align: center;
     transform: translate(-50%, -80%);
     pointer-events: none;
     display: none;
     z-index: 5;
   }
+
+  #target-marker img.emoji {
+    width: 32px;
+    height: 32px;
+    display: block;
+  }
+
   /* クレジット表記（CC-BY 4.0） */
   #credit {
     position: absolute;
@@ -85,16 +131,27 @@
 <div id="game-area">
   <div id="guide">タップした場所まで 🧍‍♂️ が歩くよ！</div>
   
-  <!-- 目的地マーカー（赤い旗: 1f6a9） -->
-  <img id="target-marker" src="https://jsdelivr.net" alt="🚩">
+  <!-- 目的地マーカー -->
+  <div id="target-marker">🚩</div>
   
-  <!-- キャラクター（立っている男性: 1f9cd-200d-2642） -->
-  <img id="player" class="idle" src="https://jsdelivr.net" alt="🧍‍♂️">
+  <!-- キャラクター -->
+  <div id="player" class="idle">🧍‍♂️</div>
 
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
 </div>
 
 <script>
+  // ページ全体の絵文字をTwemoji画像（SVG）に一括変換
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof twemoji !== 'undefined') {
+      twemoji.parse(document.body, {
+        folder: 'svg',
+        ext: '.svg',
+        base: 'https://jsdelivr.net'
+      });
+    }
+  });
+
   const gameArea = document.getElementById('game-area');
   const player = document.getElementById('player');
   const marker = document.getElementById('target-marker');
