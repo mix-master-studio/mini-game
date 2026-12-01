@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🧍‍♂️ お散歩ミニゲーム</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #a8e6cf;
+    font-family: sans-serif;
+  }
+  #game-area {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  #guide {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    white-space: nowrap;
+  }
+  /* キャラクター（🧍‍♂️） */
+  #player {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 10;
+  }
+  /* 歩くときのペンギン歩き風アニメーション */
+  @keyframes waddle {
+    0%   { transform: translate(-50%, -50%) rotate(-12deg); }
+    50%  { transform: translate(-50%, -62%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(12deg); }
+  }
+  .walking {
+    animation: waddle 0.22s infinite alternate ease-in-out;
+  }
+  .idle {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  /* タップした場所の目印（旗） */
+  #target-marker {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -80%);
+    pointer-events: none;
+    display: none;
+    z-index: 5;
+  }
+  /* クレジット表記（CC-BY 4.0） */
+  #credit {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-area">
+  <div id="guide">タップした場所まで 🧍‍♂️ が歩くよ！</div>
+  
+  <!-- 目的地マーカー（赤い旗: 1f6a9） -->
+  <img id="target-marker" src="https://jsdelivr.net" alt="flag">
+  
+  <!-- キャラクター（立っている男性: 1f9cd-200d-2642-fe0f） -->
+  <img id="player" class="idle" src="https://jsdelivr.net" alt="standing man">
+
+  <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
+</div>
+
+<script>
+  const gameArea = document.getElementById('game-area');
+  const player = document.getElementById('player');
+  const marker = document.getElementById('target-marker');
+
+  let posX = window.innerWidth / 2;
+  let posY = window.innerHeight / 2;
+  let targetX = posX;
+  let targetY = posY;
+  let isMoving = false;
+  const speed = 4;
+
+  player.style.left = posX + 'px';
+  player.style.top = posY + 'px';
+
+  gameArea.addEventListener('pointerdown', (e) => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+    isMoving = true;
+
+    marker.style.left = targetX + 'px';
+    marker.style.top = targetY + 'px';
+    marker.style.display = 'block';
+
+    player.classList.remove('idle');
+    player.classList.add('walking');
+  });
+
+  function update() {
+    if (isMoving) {
+      const dx = targetX - posX;
+      const dy = targetY - posY;
+      const distance = Math.hypot(dx, dy);
+
+      if (distance <= speed) {
+        posX = targetX;
+        posY = targetY;
+        isMoving = false;
+        marker.style.display = 'none';
+        player.classList.remove('walking');
+        player.classList.add('idle');
+      } else {
+        posX += (dx / distance) * speed;
+        posY += (dy / distance) * speed;
+      }
+
+      player.style.left = posX + 'px';
+      player.style.top = posY + 'px';
+    }
+    requestAnimationFrame(update);
+  }
+
+  update();
+</script>
+
+</body>
+</html>
