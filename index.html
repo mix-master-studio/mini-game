@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>🧍‍♂️ Twemoji アクションミニゲーム</title>
-<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+<title>Twemoji アクションミニゲーム</title>
 <style>
   * {
     box-sizing: border-box;
@@ -34,11 +33,11 @@
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: rgba(255, 255, 255, 0.92);
-    padding: 8px 18px;
+    padding: 8px 16px;
     border-radius: 24px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
     color: #333;
     pointer-events: none;
@@ -47,7 +46,7 @@
     z-index: 30;
   }
 
-  #hud img.emoji {
+  #hud img {
     width: 18px;
     height: 18px;
     vertical-align: middle;
@@ -55,7 +54,7 @@
 
   #score-box {
     color: #e67e22;
-    font-size: 16px;
+    font-size: 15px;
   }
 
   #player-wrapper {
@@ -113,12 +112,9 @@
   #player {
     width: 56px;
     height: 56px;
-    font-size: 48px;
-    line-height: 56px;
-    text-align: center;
   }
 
-  #player img.emoji {
+  #player img {
     width: 56px;
     height: 56px;
     display: block;
@@ -142,16 +138,13 @@
     position: absolute;
     width: 28px;
     height: 28px;
-    font-size: 24px;
-    line-height: 28px;
-    text-align: center;
     transform: translate(-50%, -80%);
     pointer-events: none;
     display: none;
     z-index: 5;
   }
 
-  #target-marker img.emoji {
+  #target-marker img {
     width: 28px;
     height: 28px;
     display: block;
@@ -161,41 +154,34 @@
     position: absolute;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    text-align: center;
   }
 
   .bullet {
     width: 24px;
     height: 24px;
-    font-size: 20px;
-    line-height: 24px;
     z-index: 12;
   }
-  .bullet img.emoji { width: 24px; height: 24px; display: block; }
+  .bullet img { width: 24px; height: 24px; display: block; }
 
   .enemy {
     width: 48px;
     height: 48px;
-    font-size: 42px;
-    line-height: 48px;
     z-index: 10;
   }
-  .enemy img.emoji { width: 48px; height: 48px; display: block; }
+  .enemy img { width: 48px; height: 48px; display: block; }
 
   .effect {
     width: 40px;
     height: 40px;
-    font-size: 34px;
-    line-height: 40px;
     z-index: 20;
     transition: opacity 0.25s ease, transform 0.25s ease;
   }
-  .effect img.emoji { width: 40px; height: 40px; display: block; }
+  .effect img { width: 40px; height: 40px; display: block; }
 
   #gameover-screen {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.75);
+    background: rgba(0, 0, 0, 0.78);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -207,8 +193,16 @@
   }
 
   #gameover-screen h2 {
-    font-size: 32px;
+    font-size: 30px;
     margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #gameover-screen h2 img {
+    width: 34px;
+    height: 34px;
   }
 
   #final-score {
@@ -227,6 +221,13 @@
     border-radius: 30px;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #retry-btn img {
+    width: 22px;
+    height: 22px;
   }
   #retry-btn:active {
     transform: scale(0.96);
@@ -247,11 +248,13 @@
 
 <div id="game-area">
   <div id="hud">
-    <span>タップで移動 / 自動攻撃 ✨</span>
+    <span>タップ移動 / 自動攻撃 <img src="https://githubusercontent.com" alt=""></span>
     <span id="score-box">スコア: <span id="score-val">0</span> pt</span>
   </div>
   
-  <div id="target-marker">🚩</div>
+  <div id="target-marker">
+    <img src="https://githubusercontent.com" alt="">
+  </div>
   
   <div id="player-wrapper">
     <div id="hp-container">
@@ -260,31 +263,33 @@
         <div id="hp-bar-fill"></div>
       </div>
     </div>
-    <div id="player" class="idle">🧍‍♂️</div>
+    <div id="player" class="idle">
+      <img src="https://githubusercontent.com" alt="">
+    </div>
   </div>
 
   <div id="gameover-screen">
-    <h2>ゲームオーバー 💀</h2>
+    <h2>ゲームオーバー <img src="https://githubusercontent.com" alt=""></h2>
     <div id="final-score">獲得スコア: 0 pt</div>
-    <button id="retry-btn">もういちど遊ぶ 🔄</button>
+    <button id="retry-btn">もういちど遊ぶ <img src="https://githubusercontent.com" alt=""></button>
   </div>
 
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
 </div>
 <script>
-  const TWEMOJI_OPT = {
-    folder: 'svg',
-    ext: '.svg',
-    base: 'https://jsdelivr.net'
-  };
+  // GitHub公式リポジトリからTwemojiのSVG画像を直接取得（AdGuard等にブロックされない）
+  const TWEMOJI_BASE = 'https://githubusercontent.com';
+  const IMG_ENEMY  = TWEMOJI_BASE + '1f47e.svg'; // 👾
+  const IMG_BULLET = TWEMOJI_BASE + '2728.svg';  // ✨
+  const IMG_BOOM   = TWEMOJI_BASE + '1f4a5.svg'; // 💥
+  const IMG_ANGER  = TWEMOJI_BASE + '1f4a2.svg'; // 💢
 
-  function applyTwemoji(el) {
-    if (typeof twemoji !== 'undefined') {
-      twemoji.parse(el, TWEMOJI_OPT);
-    }
+  function createEmojiImg(src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    return img;
   }
-
-  applyTwemoji(document.body);
 
   const gameArea = document.getElementById('game-area');
   const playerWrapper = document.getElementById('player-wrapper');
@@ -339,14 +344,13 @@
     scoreVal.textContent = score;
   }
 
-  function spawnEffect(x, y, emojiChar) {
+  function spawnEffect(x, y, imgSrc) {
     const el = document.createElement('div');
     el.className = 'entity effect';
-    el.textContent = emojiChar;
+    el.appendChild(createEmojiImg(imgSrc));
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     gameArea.appendChild(el);
-    applyTwemoji(el);
 
     requestAnimationFrame(() => {
       el.style.opacity = '0';
@@ -369,11 +373,10 @@
 
     const el = document.createElement('div');
     el.className = 'entity enemy';
-    el.textContent = '👾';
+    el.appendChild(createEmojiImg(IMG_ENEMY));
     el.style.left = x + 'px';
     el.style.top = y + 'px';
     gameArea.appendChild(el);
-    applyTwemoji(el);
 
     enemies.push({ x, y, el });
   }
@@ -393,7 +396,7 @@
   }
 
   gameArea.addEventListener('pointerdown', (e) => {
-    if (isGameOver || e.target === retryBtn) return;
+    if (isGameOver || e.target.closest('#retry-btn')) return;
 
     targetX = e.clientX;
     targetY = e.clientY;
@@ -500,7 +503,7 @@
           const b = bullets[j];
           const distBullet = Math.hypot(enemy.x - b.x, enemy.y - b.y);
           if (distBullet < 32) {
-            spawnEffect(enemy.x, enemy.y, '💥');
+            spawnEffect(enemy.x, enemy.y, IMG_BOOM);
             enemy.el.remove();
             enemies.splice(i, 1);
 
