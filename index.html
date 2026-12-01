@@ -3,11 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>🧍‍♂️ お散歩ミニゲーム</title>
-<!-- Twemoji公式スクリプト -->
+<title>🧍‍♂️ Twemoji アクションミニゲーム</title>
 <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 <style>
-  /* どの端末でも絵文字をTwemojiに完全統一するWebフォント定義 */
   @font-face {
     font-family: 'TwemojiUnified';
     src: url('https://jsdelivr.net') format('truetype');
@@ -35,56 +33,107 @@
     overflow: hidden;
   }
 
-  #guide {
+  #hud {
     position: absolute;
-    top: 16px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.92);
     padding: 8px 18px;
-    border-radius: 20px;
+    border-radius: 24px;
     font-size: 14px;
     font-weight: bold;
     color: #333;
     pointer-events: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    z-index: 30;
   }
 
-  /* ガイド内のTwemoji画像サイズ調整 */
-  #guide img.emoji {
+  #hud img.emoji {
     width: 18px;
     height: 18px;
     vertical-align: middle;
   }
 
-  /* キャラクター（🧍‍♂️） */
-  #player {
+  #score-box {
+    color: #e67e22;
+    font-size: 16px;
+  }
+
+  #player-wrapper {
     position: absolute;
-    width: 64px;
-    height: 64px;
-    font-size: 56px;
-    line-height: 64px;
-    text-align: center;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    z-index: 10;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  .invincible {
+    animation: blink 0.15s infinite;
+  }
+
+  #hp-container {
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 3px 6px;
+    border-radius: 6px;
+  }
+
+  #hp-text {
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1.1;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  #hp-bar-bg {
+    width: 68px;
+    height: 6px;
+    background-color: #444;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  #hp-bar-fill {
+    width: 100%;
+    height: 100%;
+    background-color: #2ecc71;
+    transition: width 0.15s ease, background-color 0.2s ease;
+  }
+
+  #player {
+    width: 56px;
+    height: 56px;
+    font-size: 48px;
+    line-height: 56px;
+    text-align: center;
   }
 
   #player img.emoji {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     display: block;
   }
 
-  /* 歩くときのアニメーション */
   @keyframes waddle {
-    0%   { transform: translate(-50%, -50%) rotate(-12deg); }
-    50%  { transform: translate(-50%, -62%) rotate(0deg); }
-    100% { transform: translate(-50%, -50%) rotate(12deg); }
+    0%   { transform: rotate(-12deg) translateY(0); }
+    50%  { transform: rotate(0deg)   translateY(-8px); }
+    100% { transform: rotate(12deg)  translateY(0); }
   }
 
   .walking {
@@ -92,16 +141,15 @@
   }
 
   .idle {
-    transform: translate(-50%, -50%) rotate(0deg);
+    transform: rotate(0deg) translateY(0);
   }
 
-  /* タップした場所の目印（🚩） */
   #target-marker {
     position: absolute;
-    width: 32px;
-    height: 32px;
-    font-size: 28px;
-    line-height: 32px;
+    width: 28px;
+    height: 28px;
+    font-size: 24px;
+    line-height: 28px;
     text-align: center;
     transform: translate(-50%, -80%);
     pointer-events: none;
@@ -110,12 +158,86 @@
   }
 
   #target-marker img.emoji {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     display: block;
   }
 
-  /* クレジット表記（CC-BY 4.0） */
+  .entity {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .bullet {
+    width: 24px;
+    height: 24px;
+    font-size: 20px;
+    line-height: 24px;
+    z-index: 12;
+  }
+  .bullet img.emoji { width: 24px; height: 24px; display: block; }
+
+  .enemy {
+    width: 48px;
+    height: 48px;
+    font-size: 42px;
+    line-height: 48px;
+    z-index: 10;
+  }
+  .enemy img.emoji { width: 48px; height: 48px; display: block; }
+
+  .effect {
+    width: 40px;
+    height: 40px;
+    font-size: 34px;
+    line-height: 40px;
+    z-index: 20;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .effect img.emoji { width: 40px; height: 40px; display: block; }
+
+  #gameover-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    z-index: 50;
+    text-align: center;
+    padding: 20px;
+  }
+
+  #gameover-screen h2 {
+    font-size: 32px;
+    margin: 0 0 12px;
+  }
+
+  #final-score {
+    font-size: 22px;
+    margin-bottom: 24px;
+    color: #f1c40f;
+  }
+
+  #retry-btn {
+    background: #2ecc71;
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  #retry-btn:active {
+    transform: scale(0.96);
+  }
+
   #credit {
     position: absolute;
     bottom: 8px;
@@ -123,50 +245,164 @@
     font-size: 11px;
     color: rgba(0, 0, 0, 0.6);
     pointer-events: none;
+    z-index: 25;
   }
 </style>
 </head>
 <body>
 
 <div id="game-area">
-  <div id="guide">タップした場所まで 🧍‍♂️ が歩くよ！</div>
+  <div id="hud">
+    <span>タップで移動 / 自動攻撃 ✨</span>
+    <span id="score-box">スコア: <span id="score-val">0</span> pt</span>
+  </div>
   
-  <!-- 目的地マーカー -->
   <div id="target-marker">🚩</div>
   
-  <!-- キャラクター -->
-  <div id="player" class="idle">🧍‍♂️</div>
+  <div id="player-wrapper">
+    <div id="hp-container">
+      <div id="hp-text">HP 1000 / 1000</div>
+      <div id="hp-bar-bg">
+        <div id="hp-bar-fill"></div>
+      </div>
+    </div>
+    <div id="player" class="idle">🧍‍♂️</div>
+  </div>
+
+  <div id="gameover-screen">
+    <h2>ゲームオーバー 💀</h2>
+    <div id="final-score">獲得スコア: 0 pt</div>
+    <button id="retry-btn">もういちど遊ぶ 🔄</button>
+  </div>
 
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
 </div>
-
 <script>
-  // ページ全体の絵文字をTwemoji画像（SVG）に一括変換
-  window.addEventListener('DOMContentLoaded', () => {
+  const TWEMOJI_OPT = {
+    folder: 'svg',
+    ext: '.svg',
+    base: 'https://jsdelivr.net'
+  };
+
+  function applyTwemoji(el) {
     if (typeof twemoji !== 'undefined') {
-      twemoji.parse(document.body, {
-        folder: 'svg',
-        ext: '.svg',
-        base: 'https://jsdelivr.net'
-      });
+      twemoji.parse(el, TWEMOJI_OPT);
     }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    applyTwemoji(document.body);
   });
 
   const gameArea = document.getElementById('game-area');
+  const playerWrapper = document.getElementById('player-wrapper');
   const player = document.getElementById('player');
   const marker = document.getElementById('target-marker');
+  const hpText = document.getElementById('hp-text');
+  const hpBarFill = document.getElementById('hp-bar-fill');
+  const scoreVal = document.getElementById('score-val');
+  const gameoverScreen = document.getElementById('gameover-screen');
+  const finalScore = document.getElementById('final-score');
+  const retryBtn = document.getElementById('retry-btn');
+
+  const maxHp = 1000;
+  let currentHp = 1000;
+  let score = 0;
+  let isGameOver = false;
+  let isInvincible = false;
 
   let posX = window.innerWidth / 2;
   let posY = window.innerHeight / 2;
   let targetX = posX;
   let targetY = posY;
   let isMoving = false;
-  const speed = 4;
+  const playerSpeed = 4.2;
 
-  player.style.left = posX + 'px';
-  player.style.top = posY + 'px';
+  let bullets = [];
+  let enemies = [];
+  let lastShotTime = 0;
+  let lastSpawnTime = 0;
+
+  const SHOT_INTERVAL = 450;
+  const BULLET_SPEED = 8.5;
+  const SPAWN_INTERVAL = 1300;
+  const ENEMY_SPEED = 1.9;
+
+  function updateHpDisplay() {
+    currentHp = Math.max(0, Math.min(maxHp, currentHp));
+    const ratio = (currentHp / maxHp) * 100;
+    hpText.textContent = `HP ${currentHp} / ${maxHp}`;
+    hpBarFill.style.width = ratio + '%';
+
+    if (ratio > 50) {
+      hpBarFill.style.backgroundColor = '#2ecc71';
+    } else if (ratio > 20) {
+      hpBarFill.style.backgroundColor = '#f1c40f';
+    } else {
+      hpBarFill.style.backgroundColor = '#e74c3c';
+    }
+  }
+
+  function updateScoreDisplay() {
+    scoreVal.textContent = score;
+  }
+
+  function spawnEffect(x, y, emojiChar) {
+    const el = document.createElement('div');
+    el.className = 'entity effect';
+    el.textContent = emojiChar;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    gameArea.appendChild(el);
+    applyTwemoji(el);
+
+    requestAnimationFrame(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translate(-50%, -50%) scale(1.4)';
+    });
+    setTimeout(() => el.remove(), 260);
+  }
+
+  function spawnEnemy() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const side = Math.floor(Math.random() * 4);
+    let x, y;
+    const margin = 30;
+
+    if (side === 0) { x = Math.random() * w; y = -margin; }
+    else if (side === 1) { x = w + margin; y = Math.random() * h; }
+    else if (side === 2) { x = Math.random() * w; y = h + margin; }
+    else { x = -margin; y = Math.random() * h; }
+
+    const el = document.createElement('div');
+    el.className = 'entity enemy';
+    el.textContent = '👾';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    gameArea.appendChild(el);
+    applyTwemoji(el);
+
+    enemies.push({ x, y, el });
+  }
+
+  function shootNearestEnemy() {
+    if (enemies.length === 0) return;
+
+    let nearest = null;
+    let minDist = Infinity;
+
+    for (const enemy of enemies) {
+      const d = Math.hypot(enemy.x - posX, enemy.y - posY);
+      if (d  {
+      isInvincible = false;
+      playerWrapper.classList.remove('invincible');
+    }, 900);
+  }
 
   gameArea.addEventListener('pointerdown', (e) => {
+    if (isGameOver || e.target === retryBtn) return;
+
     targetX = e.clientX;
     targetY = e.clientY;
     isMoving = true;
@@ -179,31 +415,124 @@
     player.classList.add('walking');
   });
 
-  function update() {
-    if (isMoving) {
-      const dx = targetX - posX;
-      const dy = targetY - posY;
-      const distance = Math.hypot(dx, dy);
+  retryBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    currentHp = maxHp;
+    score = 0;
+    isGameOver = false;
+    isInvincible = false;
+    updateHpDisplay();
+    updateScoreDisplay();
 
-      if (distance <= speed) {
-        posX = targetX;
-        posY = targetY;
-        isMoving = false;
-        marker.style.display = 'none';
-        player.classList.remove('walking');
-        player.classList.add('idle');
-      } else {
-        posX += (dx / distance) * speed;
-        posY += (dy / distance) * speed;
+    posX = window.innerWidth / 2;
+    posY = window.innerHeight / 2;
+    targetX = posX;
+    targetY = posY;
+    isMoving = false;
+    marker.style.display = 'none';
+    playerWrapper.style.left = posX + 'px';
+    playerWrapper.style.top = posY + 'px';
+    playerWrapper.classList.remove('invincible');
+
+    bullets.forEach(b => b.el.remove());
+    enemies.forEach(en => en.el.remove());
+    bullets = [];
+    enemies = [];
+
+    gameoverScreen.style.display = 'none';
+  });
+
+  playerWrapper.style.left = posX + 'px';
+  playerWrapper.style.top = posY + 'px';
+
+  function update(timestamp) {
+    if (!isGameOver) {
+      if (isMoving) {
+        const dx = targetX - posX;
+        const dy = targetY - posY;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance <= playerSpeed) {
+          posX = targetX;
+          posY = targetY;
+          isMoving = false;
+          marker.style.display = 'none';
+          player.classList.remove('walking');
+          player.classList.add('idle');
+        } else {
+          posX += (dx / distance) * playerSpeed;
+          posY += (dy / distance) * playerSpeed;
+        }
+        playerWrapper.style.left = posX + 'px';
+        playerWrapper.style.top = posY + 'px';
       }
 
-      player.style.left = posX + 'px';
-      player.style.top = posY + 'px';
+      if (timestamp - lastSpawnTime > SPAWN_INTERVAL) {
+        spawnEnemy();
+        lastSpawnTime = timestamp;
+      }
+
+      if (timestamp - lastShotTime > SHOT_INTERVAL && enemies.length > 0) {
+        shootNearestEnemy();
+        lastShotTime = timestamp;
+      }
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.el.style.left = b.x + 'px';
+        b.el.style.top = b.y + 'px';
+
+        if (b.x < -50 || b.x > w + 50 || b.y < -50 || b.y > h + 50) {
+          b.el.remove();
+          bullets.splice(i, 1);
+        }
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+        const dx = posX - enemy.x;
+        const dy = posY - enemy.y;
+        const distToPlayer = Math.hypot(dx, dy) || 1;
+
+        enemy.x += (dx / distToPlayer) * ENEMY_SPEED;
+        enemy.y += (dy / distToPlayer) * ENEMY_SPEED;
+        enemy.el.style.left = enemy.x + 'px';
+        enemy.el.style.top = enemy.y + 'px';
+
+        let hitBullet = false;
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          const b = bullets[j];
+          const distBullet = Math.hypot(enemy.x - b.x, enemy.y - b.y);
+          if (distBullet < 32) {
+            spawnEffect(enemy.x, enemy.y, '💥');
+            enemy.el.remove();
+            enemies.splice(i, 1);
+
+            b.el.remove();
+            bullets.splice(j, 1);
+
+            score += 1;
+            updateScoreDisplay();
+            hitBullet = true;
+            break;
+          }
+        }
+        if (hitBullet) continue;
+
+        if (distToPlayer < 36) {
+          damagePlayer(100);
+        }
+      }
     }
+
     requestAnimationFrame(update);
   }
 
-  update();
+  requestAnimationFrame(update);
 </script>
 
 </body>
