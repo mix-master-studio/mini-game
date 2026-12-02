@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>🌀 ぶたさんサイクロンキャッチ！</title>
+<title>🔮 ぶたさん転移魔法陣キャッチ！</title>
 <!-- Twemoji正規CDN（みっくすえもじ準拠） -->
 <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <style>
@@ -17,7 +17,7 @@
   body {
     margin: 0;
     overflow: hidden;
-    background-color: #0d0c13;
+    background-color: #0c0b12;
     font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
   }
 
@@ -43,8 +43,8 @@
     top: 12px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, rgba(16, 15, 24, 0.94) 0%, rgba(26, 24, 40, 0.92) 100%);
-    border: 2px solid #5c4e75;
+    background: linear-gradient(135deg, rgba(16, 15, 26, 0.94) 0%, rgba(30, 26, 46, 0.92) 100%);
+    border: 2px solid #6d598a;
     color: #fff;
     padding: 6px 16px;
     border-radius: 28px;
@@ -52,7 +52,7 @@
     font-size: 13.5px;
     z-index: 20;
     white-space: nowrap;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -141,12 +141,13 @@
     border-bottom-width: 2px;
   }
 
+  /* 画面下部の広告を避けて上に配置 */
   #credit {
     position: fixed;
-    bottom: 6px;
+    bottom: 92px;
     right: 10px;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.45);
     pointer-events: none;
     z-index: 15;
   }
@@ -362,7 +363,7 @@
     }
   });
 
-  // --- ③ ダンジョン背景の焼き付け（松明・重厚な石畳） ---
+  // --- ③ ダンジョン背景の焼き付け ---
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const hpT = document.getElementById("hp-t");
@@ -380,6 +381,9 @@
 
   let W = window.innerWidth;
   let H = window.innerHeight;
+
+  // ⚠️ 下部広告セーフティゾーン（広告が被らないように侵入禁止にする高さ）
+  const BOTTOM_AD_MARGIN = 86;
 
   function bakeDungeonBackground() {
     bgCanvas.width = W;
@@ -401,7 +405,6 @@
         bgCtx.fillStyle = `rgb(${26 + shade}, ${24 + shade}, ${36 + shade})`;
         bgCtx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
 
-        // 石のハイライト・陰影
         bgCtx.fillStyle = "rgba(255, 255, 255, 0.04)";
         bgCtx.fillRect(x + 2, y + 2, tileW - 4, 1.5);
         bgCtx.fillRect(x + 2, y + 2, 1.5, tileH - 4);
@@ -425,7 +428,7 @@
     // 四隅の松明の灯り
     const torches = [
       { x: 30, y: 30 }, { x: W - 30, y: 30 },
-      { x: 30, y: H - 30 }, { x: W - 30, y: H - 30 }
+      { x: 30, y: H - BOTTOM_AD_MARGIN - 30 }, { x: W - 30, y: H - BOTTOM_AD_MARGIN - 30 }
     ];
     torches.forEach(t => {
       const rg = bgCtx.createRadialGradient(t.x, t.y, 4, t.x, t.y, 140);
@@ -437,6 +440,30 @@
       bgCtx.arc(t.x, t.y, 140, 0, Math.PI * 2);
       bgCtx.fill();
     });
+
+    // 画面下部の広告エリア境界（ダンジョンの鉄柵・警戒帯）
+    const barY = H - BOTTOM_AD_MARGIN;
+    bgCtx.fillStyle = "rgba(10, 8, 16, 0.95)";
+    bgCtx.fillRect(0, barY, W, BOTTOM_AD_MARGIN);
+
+    bgCtx.strokeStyle = "rgba(239, 68, 68, 0.65)";
+    bgCtx.lineWidth = 2;
+    bgCtx.setLineDash([8, 8]);
+    bgCtx.beginPath();
+    bgCtx.moveTo(0, barY);
+    bgCtx.lineTo(W, barY);
+    bgCtx.stroke();
+    bgCtx.setLineDash([]);
+
+    // 広告エリアの鉄柵・鎖模様
+    bgCtx.strokeStyle = "rgba(75, 85, 99, 0.5)";
+    bgCtx.lineWidth = 3;
+    for (let lx = 15; lx < W; lx += 30) {
+      bgCtx.beginPath();
+      bgCtx.moveTo(lx, barY);
+      bgCtx.lineTo(lx, barY + 12);
+      bgCtx.stroke();
+    }
 
     // 全体の暗黒ビネット
     const vig = bgCtx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.72);
@@ -466,8 +493,11 @@
   let shakeTime = 0;
   let damageFlash = 0;
 
+  // プレイヤーの移動上限（広告の上に制限）
+  const maxPlayableY = () => H - BOTTOM_AD_MARGIN - 24;
+
   let px = W / 2;
-  let py = H * 0.75;
+  let py = H * 0.65;
   let tx = px;
   let ty = py;
   let isPointerDown = false;
@@ -478,10 +508,10 @@
   let popups = [];
   let tSpn = 0;
   let lastTime = 0;
-  let vortexAngle = 0;
+  let magicAngle = 0;
 
-  const VORTEX_RADIUS = 36; // 🌀の中心接触（即死）半径
-  const DEVOUR_RADIUS = 30; // 渦にアイテムが吸い込まれる半径
+  const VORTEX_RADIUS = 38; // 転移魔法陣の中心接触（即死）半径
+  const DEVOUR_RADIUS = 30; // 魔法陣にアイテムが吸い込まれる半径
 
   // 出現テーブル（🍖🥕🍎⏰ 多め！）
   const SPAWN_TABLE = [
@@ -504,12 +534,12 @@
     return "carrot";
   }
 
-  // --- 操作（タップ＆ドラッグで直感的に追従） ---
+  // --- 操作（広告エリアへのタッチ・進入を防止） ---
   function updateTarget(e) {
     initAudio();
     if (dead) return;
-    tx = e.clientX;
-    ty = e.clientY;
+    tx = Math.max(20, Math.min(W - 20, e.clientX));
+    ty = Math.max(30, Math.min(maxPlayableY(), e.clientY)); // 広告エリアには行けない！
     isPointerDown = true;
     if (tx > px + 2) facingRight = true;
     else if (tx < px - 2) facingRight = false;
@@ -543,7 +573,7 @@
     shakeTime = 0;
     damageFlash = 0;
     px = W / 2;
-    py = H * 0.75;
+    py = Math.min(maxPlayableY(), H * 0.65);
     tx = px;
     ty = py;
     isPointerDown = false;
@@ -605,6 +635,74 @@
     ctx.restore();
   }
 
+  // --- ⑤ 転移魔法陣（みっくすえもじ風）の本格描画 ---
+  function drawMagicTeleportCircle(cx, cy, r, angle) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 外周の魔力光オーラ
+    const aura = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.35);
+    aura.addColorStop(0, "rgba(56, 189, 248, 0.45)");
+    aura.addColorStop(0.5, "rgba(168, 85, 247, 0.25)");
+    aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 外枠リング
+    ctx.rotate(angle);
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 内枠リング
+    ctx.strokeStyle = "rgba(192, 132, 252, 0.8)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // ダッシュ線の魔法陣環
+    ctx.save();
+    ctx.rotate(-angle * 1.8);
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 六芒星（正三角形2枚）
+    ctx.strokeStyle = "rgba(167, 243, 208, 0.75)";
+    ctx.lineWidth = 1.6;
+    for (let t = 0; t < 2; t++) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * 2 * Math.PI / 3) + (t * Math.PI / 3);
+        const px = Math.cos(a) * r * 0.8;
+        const py = Math.sin(a) * r * 0.8;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // 六芒星の頂点ルーン珠
+    ctx.fillStyle = "#fef08a";
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
   // --- メインループ ---
   function loop(now) {
     if (!lastTime) lastTime = now;
@@ -629,7 +727,7 @@
         over.style.display = "flex";
       }
 
-      // プレイヤーの移動（指・ポインタに向かって滑らかにダッシュ）
+      // プレイヤーの移動（広告手前でしっかりクランプ！）
       const pdx = tx - px;
       const pdy = ty - py;
       const pDist = Math.hypot(pdx, pdy);
@@ -638,18 +736,20 @@
         px += (pdx / pDist) * pSpeed;
         py += (pdy / pDist) * pSpeed;
       }
+      // 画面下の広告エリアに入らないようガード
+      py = Math.min(maxPlayableY(), py);
 
-      // 🌀 中央のサイクロン接触判定（即死）
+      // 🔮 中央の転移魔法陣接触判定（即死）
       const distToVortex = Math.hypot(px - cx, py - cy);
-      if (distToVortex < VORTEX_RADIUS + 18) {
+      if (distToVortex < VORTEX_RADIUS + 16) {
         hp = 0;
         hpT.textContent = 0;
         dead = true;
         stopBgm();
         playOverSe();
         spawnItemParticles(px, py, "#c084fc");
-        overTitle.textContent = "🌀 サイクロンに吸い込まれた！ 🌀";
-        causeEl.textContent = "ブラックホールに触れてしまい一瞬で消滅した…";
+        overTitle.textContent = "🔮 転移の暴走に巻き込まれた！ 🔮";
+        causeEl.textContent = "転移魔法陣に触れてしまい異次元へと消滅した…";
         fsc.textContent = score + " pt";
         over.style.display = "flex";
       }
@@ -664,7 +764,6 @@
         tSpn = now;
         const type = pickRandomSpawnType();
 
-        // 画面外の円周からスポーン
         const spawnAngle = Math.random() * Math.PI * 2;
         const spawnDist = Math.hypot(W, H) * 0.58;
         const sx = cx + Math.cos(spawnAngle) * spawnDist;
@@ -686,35 +785,39 @@
         const it = items[i];
         it.phase += dt * it.freq;
 
-        // 中心へ向かう基本ベクトル
         let vdx = cx - it.x;
         let vdy = cy - it.y;
         let vDist = Math.hypot(vdx, vdy);
 
-        // 👻 ゴーストは少しプレイヤーを追尾
-        if (it.type === "ghost") {
+        // 👻【強化】ゴーストはスピードUP ＆ プレイヤーを強力追尾！
+        let isGhost = (it.type === "ghost");
+        if (isGhost) {
           const gdx = px - it.x;
           const gdy = py - it.y;
           const gDist = Math.hypot(gdx, gdy) || 1;
-          vdx = vdx * 0.65 + (gdx / gDist) * vDist * 0.35;
-          vdy = vdy * 0.65 + (gdy / gDist) * vDist * 0.35;
+          // プレイヤーへのベクトルを75%の比率で強力合成！
+          vdx = vdx * 0.25 + (gdx / gDist) * vDist * 0.75;
+          vdy = vdy * 0.25 + (gdy / gDist) * vDist * 0.75;
           vDist = Math.hypot(vdx, vdy);
         }
 
         const normX = vDist > 0 ? (vdx / vDist) : 0;
         const normY = vDist > 0 ? (vdy / vDist) : 0;
 
-        // 不規則な蛇行・螺旋ベクトル（接線方向に揺れる）
         const perpX = -normY;
         const perpY = normX;
         const wiggle = Math.sin(it.phase) * it.amp;
 
-        // 吸い込み速度（🐢はゆっくり吸い込まれる）
+        // 吸い込み速度
         let baseSpeed = 110 * speedRamp;
-        if (it.type === "turtle") baseSpeed *= 0.42;
+        if (it.type === "turtle") {
+          baseSpeed *= 0.22; // 🐢【強化】さらに超ゆっくり吸い込まれる！
+        } else if (isGhost) {
+          baseSpeed *= 1.38; // 👻【強化】高速で迫る！
+        }
 
-        it.x += (normX * baseSpeed + perpX * wiggle) * dt;
-        it.y += (normY * baseSpeed + perpY * wiggle) * dt;
+        it.x += (normX * baseSpeed + (isGhost ? 0 : perpX * wiggle)) * dt;
+        it.y += (normY * baseSpeed + (isGhost ? 0 : perpY * wiggle)) * dt;
 
         // 🐖 プレイヤーとの接触判定
         const distToPlayer = Math.hypot(it.x - px, it.y - py);
@@ -767,13 +870,12 @@
           }
         }
 
-        // 🌀 渦の中心に吸い込まれた判定
+        // 🔮 魔法陣の中心に吸い込まれた判定
         const distFromCenter = Math.hypot(it.x - cx, it.y - cy);
         if (distFromCenter < DEVOUR_RADIUS) {
           const isFood = (it.type === "meat" || it.type === "apple" || it.type === "carrot");
 
           if (isFood) {
-            // 食べ物が吸い込まれると100ダメージ！
             hp = Math.max(0, hp - 100);
             hpT.textContent = hp;
             hpBox.style.color = hp > 500 ? "#2ecc71" : hp > 200 ? "#f1c40f" : "#ff5252";
@@ -781,14 +883,14 @@
             damageFlash = 0.8;
             playVortexDevourSe();
             spawnItemParticles(cx, cy, "#8b5cf6");
-            addPopup("逃した! -100", cx, cy - 35, "#c084fc", 1.2);
+            addPopup("逃した! -100", cx, cy - 40, "#c084fc", 1.2);
 
             if (hp <= 0) {
               dead = true;
               stopBgm();
               playOverSe();
               overTitle.textContent = "💀 ゲームオーバー 💀";
-              causeEl.textContent = "食べ物がサイクロンに吸い込まれ力尽きた…";
+              causeEl.textContent = "食べ物が魔法陣に吸い込まれ力尽きた…";
               fsc.textContent = score + " pt";
               over.style.display = "flex";
             }
@@ -801,7 +903,7 @@
     // --- 描画処理 ---
     ctx.save();
 
-    // 画面揺れ（ダメージ時）
+    // 画面揺れ
     if (now < shakeTime) {
       ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
@@ -809,38 +911,16 @@
     // 1. 背景描画
     ctx.drawImage(bgCanvas, 0, 0);
 
-    // 2. 中央のサイクロン（🌀）と禍々しい吸い込みエフェクト
-    vortexAngle += dt * 3.2;
-    const vPulse = 1.0 + Math.sin(now / 150) * 0.08;
-
-    // 渦の吸い込み光輪
-    const vGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 110);
-    vGrad.addColorStop(0, "rgba(147, 51, 234, 0.45)");
-    vGrad.addColorStop(0.4, "rgba(59, 130, 246, 0.2)");
-    vGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = vGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 110, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 吸い込み線のリング
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-vortexAngle * 0.7);
-    ctx.strokeStyle = "rgba(192, 132, 252, 0.35)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 12]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 52 * vPulse, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 🌀 サイクロン絵文字本体
-    drawEmoji("cyclone", cx, cy, 76 * vPulse, false, vortexAngle, 0.95);
+    // 2. 中央の『転移魔法陣』描画（回転＆脈動）
+    magicAngle += dt * 1.8;
+    const pulseRadius = 52 + Math.sin(now / 140) * 3;
+    drawMagicTeleportCircle(cx, cy, pulseRadius, magicAngle);
+    // 魔法陣の中心核に神秘的な輝き
+    drawEmoji("cyclone", cx, cy, 38, false, -magicAngle * 1.2, 0.7);
 
     // 3. アイテム・食べ物・敵の描画
     for (const it of items) {
-      const size = it.type === "turtle" ? 44 : (it.type === "bat" ? 42 : 38);
+      const size = it.type === "turtle" ? 44 : (it.type === "bat" ? 42 : (it.type === "ghost" ? 44 : 38));
       drawEmoji(it.type, it.x, it.y, size, false, it.spin);
     }
 
@@ -867,7 +947,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // 6. ポップアップテキスト（スコア／時間／ダメージ）
+    // 6. ポップアップテキスト
     for (let i = popups.length - 1; i >= 0; i--) {
       const pop = popups[i];
       pop.y -= dt * 45;
@@ -887,12 +967,20 @@
       ctx.restore();
     }
 
-    // 7. 被弾・ペナルティの画面赤フラッシュ
+    // 7. 画面赤フラッシュ
     if (damageFlash > 0) {
       damageFlash = Math.max(0, damageFlash - dt * 2.5);
       ctx.fillStyle = `rgba(239, 68, 68, ${damageFlash * 0.35})`;
       ctx.fillRect(0, 0, W, H);
     }
+
+    // 8. 下部広告エリアの境界テキスト注意帯
+    ctx.save();
+    ctx.fillStyle = "rgba(239, 68, 68, 0.4)";
+    ctx.font = "900 10.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("⛔ 侵入禁止エリア（広告保護ゾーン） ⛔", W / 2, H - BOTTOM_AD_MARGIN + 16);
+    ctx.restore();
 
     ctx.restore();
     requestAnimationFrame(loop);
