@@ -29,11 +29,12 @@
     touch-action: none;
   }
 
+  /* HTML上のTwemoji画像をテキストとなじませる */
   img.emoji {
-    height: 1em;
-    width: 1em;
-    margin: 0 0.05em;
-    vertical-align: -0.15em;
+    height: 1.15em;
+    width: 1.15em;
+    margin: 0 0.08em;
+    vertical-align: -0.2em;
     display: inline-block;
     pointer-events: none;
   }
@@ -83,9 +84,9 @@
   #over {
     position: fixed;
     inset: 0;
-    background: rgba(8, 7, 14, 0.9);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background: rgba(8, 7, 14, 0.92);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     color: #fff;
     display: none;
     flex-direction: column;
@@ -103,10 +104,11 @@
   }
 
   #over h2 {
-    font-size: 28px;
-    margin: 0 0 10px;
+    font-size: 26px;
+    margin: 0 0 12px;
     color: #ff6b6b;
     text-shadow: 0 0 16px rgba(255, 107, 107, 0.6);
+    line-height: 1.35;
   }
 
   #cause {
@@ -117,7 +119,7 @@
   }
 
   #fsc {
-    font-size: 26px;
+    font-size: 28px;
     color: #f1c40f;
     font-weight: 900;
     text-shadow: 0 2px 8px rgba(241, 196, 15, 0.4);
@@ -141,7 +143,6 @@
     border-bottom-width: 2px;
   }
 
-  /* 画面下部の広告を避けて上に配置 */
   #credit {
     position: fixed;
     bottom: 92px;
@@ -174,7 +175,7 @@
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
 
 <script>
-  // --- ① Twemoji プリローダー ---
+  // --- ① Twemoji プリローダー & 動的Observer ---
   const TWEMOJI_SVG_BASE = "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/";
   const emojiImages = {
     pig:     { code: "1f416", img: new Image(), char: "🐖" },
@@ -195,12 +196,32 @@
     item.img.src = `${TWEMOJI_SVG_BASE}${item.code}.svg`;
   });
 
+  // Twemoji変換関数
   function applyTwemoji(el) {
     if (typeof twemoji !== "undefined" && el) {
       twemoji.parse(el, { folder: "svg", ext: ".svg" });
     }
   }
-  window.addEventListener("DOMContentLoaded", () => applyTwemoji(document.body));
+
+  // テキスト書き換え時に絵文字がOS依存に戻らないよう監視
+  let isParsingEmoji = false;
+  function initEmojiObserver() {
+    applyTwemoji(document.body);
+    if (typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver((mutations) => {
+      if (isParsingEmoji) return;
+      mutations.forEach((m) => {
+        if (m.type === "childList" && m.target && m.target.id === "over-title") {
+          isParsingEmoji = true;
+          applyTwemoji(m.target);
+          isParsingEmoji = false;
+        }
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  window.addEventListener("DOMContentLoaded", initEmojiObserver);
 
   // --- ② Web Audio API 本格シンセBGM & SE ---
   let audioCtx = null;
@@ -382,7 +403,7 @@
   let W = window.innerWidth;
   let H = window.innerHeight;
 
-  // ⚠️ 下部広告セーフティゾーン（広告が被らないように侵入禁止にする高さ）
+  // 画面下部の広告エリア（侵入禁止ゾーン）
   const BOTTOM_AD_MARGIN = 86;
 
   function bakeDungeonBackground() {
@@ -395,7 +416,6 @@
     const tileW = 50;
     const tileH = 38;
 
-    // 石畳
     for (let row = 0; row * tileH < H + tileH; row++) {
       const offsetX = (row % 2 === 1) ? -tileW / 2 : 0;
       for (let col = 0; col * tileW < W + tileW; col++) {
@@ -413,7 +433,7 @@
       }
     }
 
-    // ダンジョンの亀裂
+    // 亀裂
     bgCtx.strokeStyle = "rgba(5, 4, 8, 0.6)";
     bgCtx.lineWidth = 2;
     for (let i = 0; i < 18; i++) {
@@ -425,7 +445,7 @@
       bgCtx.stroke();
     }
 
-    // 四隅の松明の灯り
+    // 松明
     const torches = [
       { x: 30, y: 30 }, { x: W - 30, y: 30 },
       { x: 30, y: H - BOTTOM_AD_MARGIN - 30 }, { x: W - 30, y: H - BOTTOM_AD_MARGIN - 30 }
@@ -441,7 +461,7 @@
       bgCtx.fill();
     });
 
-    // 画面下部の広告エリア境界（ダンジョンの鉄柵・警戒帯）
+    // 広告エリア境界線（侵入不可バリケード）
     const barY = H - BOTTOM_AD_MARGIN;
     bgCtx.fillStyle = "rgba(10, 8, 16, 0.95)";
     bgCtx.fillRect(0, barY, W, BOTTOM_AD_MARGIN);
@@ -455,7 +475,7 @@
     bgCtx.stroke();
     bgCtx.setLineDash([]);
 
-    // 広告エリアの鉄柵・鎖模様
+    // 鉄柵模様
     bgCtx.strokeStyle = "rgba(75, 85, 99, 0.5)";
     bgCtx.lineWidth = 3;
     for (let lx = 15; lx < W; lx += 30) {
@@ -465,7 +485,7 @@
       bgCtx.stroke();
     }
 
-    // 全体の暗黒ビネット
+    // ビネット
     const vig = bgCtx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.72);
     vig.addColorStop(0, "rgba(0, 0, 0, 0.05)");
     vig.addColorStop(0.65, "rgba(5, 4, 10, 0.4)");
@@ -493,11 +513,10 @@
   let shakeTime = 0;
   let damageFlash = 0;
 
-  // プレイヤーの移動上限（広告の上に制限）
   const maxPlayableY = () => H - BOTTOM_AD_MARGIN - 24;
 
   let px = W / 2;
-  let py = H * 0.65;
+  let py = H * 0.68;
   let tx = px;
   let ty = py;
   let isPointerDown = false;
@@ -510,10 +529,16 @@
   let lastTime = 0;
   let magicAngle = 0;
 
-  const VORTEX_RADIUS = 38; // 転移魔法陣の中心接触（即死）半径
-  const DEVOUR_RADIUS = 30; // 魔法陣にアイテムが吸い込まれる半径
+  // 🔮 転移魔法陣の中心位置（真ん中より少し上へ配置！）
+  const getVortexCenter = () => ({
+    x: W / 2,
+    y: (H - BOTTOM_AD_MARGIN) * 0.44
+  });
 
-  // 出現テーブル（🍖🥕🍎⏰ 多め！）
+  // 少し小さくした当たり判定
+  const VORTEX_RADIUS = 28; // 接触即死半径（旧38）
+  const DEVOUR_RADIUS = 22; // 吸い込み半径（旧30）
+
   const SPAWN_TABLE = [
     { type: "carrot", weight: 26 },
     { type: "apple",  weight: 22 },
@@ -534,35 +559,37 @@
     return "carrot";
   }
 
-  // --- 操作（広告エリアへのタッチ・進入を防止） ---
   function updateTarget(e) {
     initAudio();
     if (dead) return;
     tx = Math.max(20, Math.min(W - 20, e.clientX));
-    ty = Math.max(30, Math.min(maxPlayableY(), e.clientY)); // 広告エリアには行けない！
+    ty = Math.max(30, Math.min(maxPlayableY(), e.clientY));
     isPointerDown = true;
     if (tx > px + 2) facingRight = true;
     else if (tx < px - 2) facingRight = false;
   }
 
-  canvas.addEventListener("pointerdown", (e) => {
-    updateTarget(e);
-  });
-  window.addEventListener("pointermove", (e) => {
-    if (isPointerDown) updateTarget(e);
-  });
-  window.addEventListener("pointerup", () => {
-    isPointerDown = false;
-  });
-  window.addEventListener("pointercancel", () => {
-    isPointerDown = false;
-  });
+  canvas.addEventListener("pointerdown", (e) => updateTarget(e));
+  window.addEventListener("pointermove", (e) => { if (isPointerDown) updateTarget(e); });
+  window.addEventListener("pointerup", () => { isPointerDown = false; });
+  window.addEventListener("pointercancel", () => { isPointerDown = false; });
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     initAudio();
     restartGame();
   });
+
+  function showGameOver(titleText, causeText) {
+    dead = true;
+    stopBgm();
+    playOverSe();
+    overTitle.innerHTML = titleText;
+    applyTwemoji(overTitle); // 絵文字がOS依存にならないよう即時Twemoji化
+    causeEl.textContent = causeText;
+    fsc.textContent = score + " pt";
+    over.style.display = "flex";
+  }
 
   function restartGame() {
     score = 0;
@@ -573,7 +600,7 @@
     shakeTime = 0;
     damageFlash = 0;
     px = W / 2;
-    py = Math.min(maxPlayableY(), H * 0.65);
+    py = Math.min(maxPlayableY(), H * 0.68);
     tx = px;
     ty = py;
     isPointerDown = false;
@@ -593,7 +620,6 @@
     startBgm();
   }
 
-  // --- パーティクル & ポップアップ ---
   function spawnItemParticles(x, y, color) {
     for (let i = 0; i < 14; i++) {
       const angle = Math.random() * Math.PI * 2;
@@ -610,12 +636,9 @@
   }
 
   function addPopup(text, x, y, color, scale = 1.0) {
-    popups.push({
-      text, x, y, color, scale, life: 1.0
-    });
+    popups.push({ text, x, y, color, scale, life: 1.0 });
   }
 
-  // --- Twemoji描画 ---
   function drawEmoji(key, x, y, size, flipX = false, rotate = 0, alpha = 1) {
     const item = emojiImages[key];
     ctx.save();
@@ -635,15 +658,15 @@
     ctx.restore();
   }
 
-  // --- ⑤ 転移魔法陣（みっくすえもじ風）の本格描画 ---
+  // --- ⑤ 転移魔法陣（少し小さく・美しく回転） ---
   function drawMagicTeleportCircle(cx, cy, r, angle) {
     ctx.save();
     ctx.translate(cx, cy);
 
-    // 外周の魔力光オーラ
+    // 外周オーラ
     const aura = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.35);
-    aura.addColorStop(0, "rgba(56, 189, 248, 0.45)");
-    aura.addColorStop(0.5, "rgba(168, 85, 247, 0.25)");
+    aura.addColorStop(0, "rgba(56, 189, 248, 0.4)");
+    aura.addColorStop(0.5, "rgba(168, 85, 247, 0.22)");
     aura.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
@@ -653,31 +676,31 @@
     // 外枠リング
     ctx.rotate(angle);
     ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
 
     // 内枠リング
     ctx.strokeStyle = "rgba(192, 132, 252, 0.8)";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
     ctx.stroke();
 
-    // ダッシュ線の魔法陣環
+    // ダッシュ環
     ctx.save();
     ctx.rotate(-angle * 1.8);
-    ctx.setLineDash([6, 6]);
+    ctx.setLineDash([5, 5]);
     ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
-    // 六芒星（正三角形2枚）
+    // 六芒星
     ctx.strokeStyle = "rgba(167, 243, 208, 0.75)";
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     for (let t = 0; t < 2; t++) {
       ctx.beginPath();
       for (let i = 0; i < 3; i++) {
@@ -691,12 +714,12 @@
       ctx.stroke();
     }
 
-    // 六芒星の頂点ルーン珠
+    // ルーン珠
     ctx.fillStyle = "#fef08a";
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3;
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8, 3, 0, Math.PI * 2);
+      ctx.arc(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -709,25 +732,19 @@
     const dt = Math.min(0.08, (now - lastTime) / 1000);
     lastTime = now;
 
-    const cx = W / 2;
-    const cy = H / 2;
+    const vortex = getVortexCenter();
+    const cx = vortex.x;
+    const cy = vortex.y;
 
     if (!dead) {
-      // 制限時間のカウントダウン
       timeLeft = Math.max(0, timeLeft - dt);
       tmEl.textContent = timeLeft.toFixed(1);
 
       if (timeLeft <= 0) {
-        dead = true;
-        stopBgm();
-        playOverSe();
-        overTitle.textContent = "⌛ タイムアップ！ ⌛";
-        causeEl.textContent = "制限時間がなくなってしまった！";
-        fsc.textContent = score + " pt";
-        over.style.display = "flex";
+        showGameOver("⌛ タイムアップ！ ⌛", "制限時間がなくなってしまった！");
       }
 
-      // プレイヤーの移動（広告手前でしっかりクランプ！）
+      // プレイヤー移動
       const pdx = tx - px;
       const pdy = ty - py;
       const pDist = Math.hypot(pdx, pdy);
@@ -736,29 +753,21 @@
         px += (pdx / pDist) * pSpeed;
         py += (pdy / pDist) * pSpeed;
       }
-      // 画面下の広告エリアに入らないようガード
       py = Math.min(maxPlayableY(), py);
 
-      // 🔮 中央の転移魔法陣接触判定（即死）
+      // 🔮 転移魔法陣接触判定（即死）
       const distToVortex = Math.hypot(px - cx, py - cy);
-      if (distToVortex < VORTEX_RADIUS + 16) {
+      if (distToVortex < VORTEX_RADIUS + 15) {
         hp = 0;
         hpT.textContent = 0;
-        dead = true;
-        stopBgm();
-        playOverSe();
         spawnItemParticles(px, py, "#c084fc");
-        overTitle.textContent = "🔮 転移の暴走に巻き込まれた！ 🔮";
-        causeEl.textContent = "転移魔法陣に触れてしまい異次元へと消滅した…";
-        fsc.textContent = score + " pt";
-        over.style.display = "flex";
+        showGameOver("🔮 転移の暴走に巻き込まれた！ 🔮", "転移魔法陣に触れてしまい異次元へと消滅した…");
       }
 
-      // 時間経過に伴う加速倍率
       const elapsedTotal = Math.max(0, 15.0 - timeLeft);
       const speedRamp = 1.0 + (elapsedTotal * 0.045);
 
-      // スポーン処理
+      // スポーン
       const spawnInterval = Math.max(260, 850 - elapsedTotal * 20);
       if (now - tSpn > spawnInterval && items.length < 32) {
         tSpn = now;
@@ -775,12 +784,13 @@
           y: sy,
           phase: Math.random() * Math.PI * 2,
           freq: 2.2 + Math.random() * 2.5,
-          amp: 30 + Math.random() * 40,
-          spin: (Math.random() - 0.5) * 4
+          amp: 28 + Math.random() * 36,
+          spin: Math.random() * Math.PI * 2,
+          spinSpeed: (Math.random() > 0.5 ? 1 : -1) * (2.0 + Math.random() * 2.5)
         });
       }
 
-      // アイテム・敵の吸い込み移動 & 判定
+      // アイテム移動 & 吸い込み回転
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         it.phase += dt * it.freq;
@@ -789,35 +799,37 @@
         let vdy = cy - it.y;
         let vDist = Math.hypot(vdx, vdy);
 
-        // 👻【強化】ゴーストはスピードUP ＆ プレイヤーを強力追尾！
+        // 👻【調整】ゴーストの追尾を程よく調整（追尾率45%）
         let isGhost = (it.type === "ghost");
         if (isGhost) {
           const gdx = px - it.x;
           const gdy = py - it.y;
           const gDist = Math.hypot(gdx, gdy) || 1;
-          // プレイヤーへのベクトルを75%の比率で強力合成！
-          vdx = vdx * 0.25 + (gdx / gDist) * vDist * 0.75;
-          vdy = vdy * 0.25 + (gdy / gDist) * vDist * 0.75;
+          vdx = vdx * 0.55 + (gdx / gDist) * vDist * 0.45;
+          vdy = vdy * 0.55 + (gdy / gDist) * vDist * 0.45;
           vDist = Math.hypot(vdx, vdy);
         }
 
         const normX = vDist > 0 ? (vdx / vDist) : 0;
         const normY = vDist > 0 ? (vdy / vDist) : 0;
-
         const perpX = -normY;
         const perpY = normX;
         const wiggle = Math.sin(it.phase) * it.amp;
 
-        // 吸い込み速度
+        // 🐢 カメは超ゆっくり（0.2倍）
         let baseSpeed = 110 * speedRamp;
         if (it.type === "turtle") {
-          baseSpeed *= 0.22; // 🐢【強化】さらに超ゆっくり吸い込まれる！
+          baseSpeed *= 0.20;
         } else if (isGhost) {
-          baseSpeed *= 1.38; // 👻【強化】高速で迫る！
+          baseSpeed *= 1.18;
         }
 
         it.x += (normX * baseSpeed + (isGhost ? 0 : perpX * wiggle)) * dt;
         it.y += (normY * baseSpeed + (isGhost ? 0 : perpY * wiggle)) * dt;
+
+        // 🔄【新機能】吸い込まれる食べ物や敵を回転（中心に近いほど高速回転）
+        const distRatio = Math.max(0.25, Math.min(1.0, vDist / 220));
+        it.spin += it.spinSpeed * (1.2 / distRatio) * dt;
 
         // 🐖 プレイヤーとの接触判定
         const distToPlayer = Math.hypot(it.x - px, it.y - py);
@@ -825,7 +837,6 @@
           const def = emojiImages[it.type];
 
           if (def.isEnemy) {
-            // 敵に接触：100ダメージ
             if (now > inv) {
               hp = Math.max(0, hp - 100);
               inv = now + 600;
@@ -839,17 +850,10 @@
               addPopup("-100", px, py - 30, "#ff4d4d", 1.2);
 
               if (hp <= 0) {
-                dead = true;
-                stopBgm();
-                playOverSe();
-                overTitle.textContent = "💀 やられてしまった！ 💀";
-                causeEl.textContent = `${def.char} の攻撃を受けて力尽きた…`;
-                fsc.textContent = score + " pt";
-                over.style.display = "flex";
+                showGameOver("💀 やられてしまった！ 💀", `${def.char} の攻撃を受けて力尽きた…`);
               }
             }
           } else if (it.type === "clock") {
-            // ⏰ 時計：時間+5秒
             timeLeft += def.time;
             tmEl.textContent = timeLeft.toFixed(1);
             playClockSe();
@@ -858,7 +862,6 @@
             items.splice(i, 1);
             continue;
           } else {
-            // 食べ物（🍖🥕🍎）：スコア加算
             score += def.score;
             scEl.textContent = score;
             playGetSe(def.score);
@@ -883,16 +886,10 @@
             damageFlash = 0.8;
             playVortexDevourSe();
             spawnItemParticles(cx, cy, "#8b5cf6");
-            addPopup("逃した! -100", cx, cy - 40, "#c084fc", 1.2);
+            addPopup("逃した! -100", cx, cy - 36, "#c084fc", 1.2);
 
             if (hp <= 0) {
-              dead = true;
-              stopBgm();
-              playOverSe();
-              overTitle.textContent = "💀 ゲームオーバー 💀";
-              causeEl.textContent = "食べ物が魔法陣に吸い込まれ力尽きた…";
-              fsc.textContent = score + " pt";
-              over.style.display = "flex";
+              showGameOver("💀 ゲームオーバー 💀", "食べ物が魔法陣に吸い込まれ力尽きた…");
             }
           }
           items.splice(i, 1);
@@ -903,7 +900,6 @@
     // --- 描画処理 ---
     ctx.save();
 
-    // 画面揺れ
     if (now < shakeTime) {
       ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
@@ -911,25 +907,24 @@
     // 1. 背景描画
     ctx.drawImage(bgCanvas, 0, 0);
 
-    // 2. 中央の『転移魔法陣』描画（回転＆脈動）
+    // 2. 中央やや上の『転移魔法陣』（少し小さくコンパクトに描画）
     magicAngle += dt * 1.8;
-    const pulseRadius = 52 + Math.sin(now / 140) * 3;
+    const pulseRadius = 40 + Math.sin(now / 140) * 2.5; // 旧52から約40に縮小
     drawMagicTeleportCircle(cx, cy, pulseRadius, magicAngle);
-    // 魔法陣の中心核に神秘的な輝き
-    drawEmoji("cyclone", cx, cy, 38, false, -magicAngle * 1.2, 0.7);
+    drawEmoji("cyclone", cx, cy, 28, false, -magicAngle * 1.2, 0.75);
 
-    // 3. アイテム・食べ物・敵の描画
+    // 3. アイテム・敵（回転しながら吸い込まれる！）
     for (const it of items) {
       const size = it.type === "turtle" ? 44 : (it.type === "bat" ? 42 : (it.type === "ghost" ? 44 : 38));
       drawEmoji(it.type, it.x, it.y, size, false, it.spin);
     }
 
-    // 4. プレイヤー（🐖）の描画
+    // 4. プレイヤー（🐖）
     const pigAlpha = (now < inv && Math.floor(now / 70) % 2 === 0) ? 0.35 : 1.0;
     const pigBob = Math.sin(now / 120) * 2;
     drawEmoji("pig", px, py, 54, facingRight, pigBob * 0.04, pigAlpha);
 
-    // 5. 火花・破片パーティクル
+    // 5. パーティクル
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -974,7 +969,7 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    // 8. 下部広告エリアの境界テキスト注意帯
+    // 8. 下部広告保護ゾーンの境界テキスト
     ctx.save();
     ctx.fillStyle = "rgba(239, 68, 68, 0.4)";
     ctx.font = "900 10.5px sans-serif";
