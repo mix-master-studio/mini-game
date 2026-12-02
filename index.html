@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>🐖 Twemoji Canvas 逃げ切りゲーム</title>
-
 <style>
   * {
     box-sizing: border-box;
@@ -125,6 +124,58 @@
 <script src="https://jsdelivr.net" crossorigin="anonymous" defer></script>
 
 <script>
+  // --- Twemoji 統一＆監視システム（DOMContentLoaded + MutationObserver） ---
+  function convertToTwemoji(element) {
+    if (typeof twemoji === "undefined" || !element) return;
+    twemoji.parse(element, {
+      folder: "svg",
+      ext: ".svg"
+    });
+  }
+
+  let isConverting = false;
+  function startEmojiObserver() {
+    if (typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver((mutations) => {
+      if (isConverting) return;
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node.nodeType === 1 && !node.classList.contains("emoji")) {
+            isConverting = true;
+            convertToTwemoji(node);
+            isConverting = false;
+          }
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    convertToTwemoji(document.body);
+    startEmojiObserver();
+  });
+
+  // 変換されたTwemojiの<img>を確実に取得してキャッシュする
+  const imgCache = {};
+  function getTwemojiImg(id) {
+    if (imgCache[id] && imgCache[id].complete && imgCache[id].naturalWidth > 0) {
+      return imgCache[id];
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      const img = el.querySelector("img.emoji");
+      if (img) {
+        imgCache[id] = img;
+        return img;
+      } else if (typeof twemoji !== "undefined") {
+        convertToTwemoji(el);
+      }
+    }
+    return null;
+  }
+
+  // --- HTML5 Canvas (2D) セットアップ ---
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const hpT = document.getElementById("hp-t");
@@ -134,14 +185,12 @@
   const fsc = document.getElementById("fsc");
   const btn = document.getElementById("btn");
 
-  // 背景を1回だけ焼き付ける専用オフスクリーンCanvas（超高速化の要）
   const bgCanvas = document.createElement("canvas");
   const bgCtx = bgCanvas.getContext("2d", { alpha: false });
 
   let W = innerWidth;
   let H = innerHeight;
 
-  // 背景を最初に1回だけ描いて保存する関数
   function bakeBackground() {
     bgCanvas.width = W;
     bgCanvas.height = H;
@@ -152,7 +201,6 @@
     bgCtx.fillStyle = grad;
     bgCtx.fillRect(0, 0, W, H);
 
-    // 淡いチェック柄タイル
     const tileSize = 64;
     bgCtx.fillStyle = "rgba(255, 255, 255, 0.12)";
     for (let y = 0; y < H; y += tileSize) {
@@ -163,7 +211,6 @@
       }
     }
 
-    // 草と小花を焼き付け
     const count = Math.floor((W * H) / 14000);
     const colors = ["#78c89e", "#84d4aa", "#ffffff", "#fff3a1"];
     for (let i = 0; i < count; i++) {
@@ -199,22 +246,6 @@
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
 
-  // Twemoji画像のキャッシュ保持用
-  const imgs = { pig: null, enemy: null, flag: null, anger: null };
-
-  // 起動後にバックグラウンドでTwemoji画像を取得（ゲーム開始を待たせない）
-  window.addEventListener("load", () => {
-    const pool = document.getElementById("emoji-pool");
-    if (typeof twemoji !== "undefined" && pool) {
-      twemoji.parse(pool, { folder: "svg", ext: ".svg" });
-      imgs.pig = document.querySelector("#src-pig img.emoji");
-      imgs.enemy = document.querySelector("#src-enemy img.emoji");
-      imgs.flag = document.querySelector("#src-flag img.emoji");
-      imgs.anger = document.querySelector("#src-anger img.emoji");
-    }
-  });
-
-  // --- ゲーム状態変数 ---
   let hp = 1000;
   let dead = false;
   let inv = 0;
@@ -282,7 +313,6 @@
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 足元の影
     ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
     ctx.beginPath();
     ctx.ellipse(x, y + size * 0.38, size * 0.34, size * 0.13, 0, 0, Math.PI * 2);
@@ -363,14 +393,19 @@
       }
     }
 
-    // --- 超高速描画フェーズ ---
     ctx.save();
     if (t < shakeTime) {
       ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
 
-    // 1. 焼き付け済みの背景画像を1回でコピー描画（超高速）
+    // 1. 焼き付け済み背景
     ctx.drawImage(bgCanvas, 0, 0);
+
+    // プールからTwemojiのSVG画像を取得（読み込み完了次第自動で切り替わる）
+    const imgPig = getTwemojiImg("src-pig");
+    const imgEnemy = getTwemojiImg("src-enemy");
+    const imgFlag = getTwemojiImg("src-flag");
+    const imgAnger = getTwemojiImg("src-anger");
 
     // 2. 目的地の旗
     if (mov) {
@@ -380,19 +415,19 @@
       ctx.beginPath();
       ctx.arc(tx, ty, ringRadius, 0, Math.PI * 2);
       ctx.stroke();
-      drawCharacter(imgs.flag, "🚩", tx + 6, ty - 14, 28, false, 0, 1);
+      drawCharacter(imgFlag, "🚩", tx + 6, ty - 14, 28, false, 0, 1);
     }
 
     // 3. 敵の描画
     for (const n of enemies) {
       const bob = Math.sin(t / 140 + n.phase) * 3;
-      drawCharacter(imgs.enemy, "👾", n.x, n.y, 40, false, bob, 1);
+      drawCharacter(imgEnemy, "👾", n.x, n.y, 40, false, bob, 1);
     }
 
     // 4. プレイヤーのブタの描画
     const pigAlpha = (t < inv && Math.floor(t / 75) % 2 === 0) ? 0.3 : 1.0;
     const pigBob = mov ? -Math.abs(Math.sin(t / 70)) * 6 : Math.sin(t / 250) * 1.5;
-    drawCharacter(imgs.pig, "🐖", px, py, 54, facingRight, pigBob, pigAlpha);
+    drawCharacter(imgPig, "🐖", px, py, 54, facingRight, pigBob, pigAlpha);
 
     // 5. パーティクル描画
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -422,8 +457,8 @@
         continue;
       }
       ctx.globalAlpha = a.life;
-      if (imgs.anger && imgs.anger.complete && imgs.anger.naturalWidth > 0) {
-        ctx.drawImage(imgs.anger, a.x - 16, a.y - 16, 32, 32);
+      if (imgAnger && imgAnger.complete && imgAnger.naturalWidth > 0) {
+        ctx.drawImage(imgAnger, a.x - 16, a.y - 16, 32, 32);
       }
     }
     ctx.globalAlpha = 1;
