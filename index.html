@@ -8,12 +8,12 @@
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 #game{position:relative;width:100vw;height:100vh;overflow:hidden}
-#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#fff;padding:6px 18px;border-radius:20px;font-weight:bold;font-size:15px;z-index:20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-#p-wrap{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:15}
-#hp-box{background:rgba(0,0,0,.75);color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:5px;margin-bottom:3px;text-align:center}
-#hp-bg{width:64px;height:5px;background:#444;border-radius:3px;overflow:hidden;margin-top:2px}
-#hp-bar{width:100%;height:100%;background:#2ecc71}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 18px;border-radius:24px;font-weight:bold;font-size:15px;z-index:20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;gap:14px}
+#sc-box{color:#e67e22}
+#hp-box{color:#27ae60}
+#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
 #player{width:54px;height:54px;display:block}
+#player-fb{display:none;font-size:48px;line-height:54px}
 #flag{position:absolute;width:14px;height:14px;border:3px solid #e74c3c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none}
 .bul{position:absolute;width:12px;height:12px;background:#f1c40f;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .ene{position:absolute;width:32px;height:32px;background:#8e44ad;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
@@ -27,17 +27,20 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 </head>
 <body>
 <div id="game">
-  <div id="hud">スコア: <span id="sc">0</span> pt</div>
+  <div id="hud">
+    <span id="sc-box">スコア: <span id="sc">0</span> pt</span>
+    <span id="hp-box">HP: <span id="hp-t">1000</span></span>
+  </div>
   <div id="flag"></div>
   <div id="p-wrap">
-    <div id="hp-box">HP <span id="hp-t">1000</span>/1000<div id="hp-bg"><div id="hp-bar"></div></div></div>
-    <img id="player" src="https://jsdelivr.net" alt="🧍‍♂️">
+    <img id="player" src="https://jsdelivr.net" alt="" onerror="this.style.display='none';document.getElementById('player-fb').style.display='block'">
+    <span id="player-fb">🧍‍♂️</span>
   </div>
   <div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
 </div>
 <script>
-const game=document.getElementById('game'),pWrap=document.getElementById('p-wrap'),flag=document.getElementById('flag'),hpT=document.getElementById('hp-t'),hpBar=document.getElementById('hp-bar'),scEl=document.getElementById('sc'),over=document.getElementById('over'),fsc=document.getElementById('fsc'),btn=document.getElementById('btn');
+const game=document.getElementById('game'),pWrap=document.getElementById('p-wrap'),flag=document.getElementById('flag'),hpT=document.getElementById('hp-t'),hpBox=document.getElementById('hp-box'),scEl=document.getElementById('sc'),over=document.getElementById('over'),fsc=document.getElementById('fsc'),btn=document.getElementById('btn');
 let hp=1000,sc=0,dead=false,inv=0,px=innerWidth/2,py=innerHeight/2,tx=px,ty=py,mov=false;
 let bul=[],ene=[],tShot=0,tSpn=0;
 pWrap.style.left=px+'px';pWrap.style.top=py+'px';
@@ -55,7 +58,7 @@ game.addEventListener('pointerdown',e=>{
 });
 btn.addEventListener('click',e=>{
   e.stopPropagation();hp=1000;sc=0;dead=false;inv=0;
-  hpT.textContent=1000;hpBar.style.width='100%';hpBar.style.background='#2ecc71';scEl.textContent=0;
+  hpT.textContent=1000;hpBox.style.color='#27ae60';scEl.textContent=0;
   px=innerWidth/2;py=innerHeight/2;mov=false;flag.style.display='none';
   pWrap.style.left=px+'px';pWrap.style.top=py+'px';pWrap.classList.remove('inv');
   bul.forEach(b=>b.el.remove());ene.forEach(n=>n.el.remove());bul=[];ene=[];
@@ -100,8 +103,8 @@ function loop(t){
       }
       if(!hit&&d<32&&t>inv){
         hp=Math.max(0,hp-100);inv=t+900;
-        hpT.textContent=hp;hpBar.style.width=(hp/10)+'%';
-        hpBar.style.background=hp>500?'#2ecc71':hp>200?'#f1c40f':'#e74c3c';
+        hpT.textContent=hp;
+        hpBox.style.color=hp>500?'#27ae60':hp>200?'#d35400':'#c0392b';
         if(hp<=0){dead=true;mov=false;fsc.textContent='獲得スコア: '+sc+' pt';over.style.display='flex';}
         else{pWrap.classList.add('inv');setTimeout(()=>pWrap.classList.remove('inv'),900);}
       }
