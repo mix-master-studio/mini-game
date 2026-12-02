@@ -11,8 +11,8 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 #hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 18px;border-radius:24px;font-weight:bold;font-size:15px;z-index:20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;gap:14px}
 #sc-box{color:#e67e22}
 #hp-box{color:#27ae60}
-#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
-#player{width:56px;height:56px;transition:transform 0.1s ease;display:block}
+#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:56px;height:56px}
+#player{width:56px;height:56px;transition:transform 0.1s ease}
 #flag{position:absolute;width:14px;height:14px;border:3px solid #e74c3c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none}
 .ene{position:absolute;width:30px;height:30px;background:#8e44ad;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .hit-fx{position:absolute;width:44px;height:44px;border:4px solid #e74c3c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
@@ -32,9 +32,14 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 
   <div id="flag"></div>
 
-  <!-- プレイヤー（Twemoji 1f416 の公式SVG画像をBase64で直接埋め込み） -->
+  <!-- プレイヤー（Twemoji 1f416 の公式SVGを直接記述） -->
   <div id="p-wrap">
-    <img id="player" alt="🐖" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' viewBox='0 0 36 36'%3E%3Cpath fill='%23F4ABBA' d='M35.149 21.179c-.41-.588-1.16-.956-2.164-1.087.007-.198.015-.394.015-.592 0-5.247-5.82-9.5-13-9.5-2.088 0-4.059.36-5.807.997-.791-.864-1.91-1.997-2.693-1.997-.828 0-.897 1.325-.72 2.863-1.196.768-2.203 1.663-2.967 2.658C4.487 14.889 1 16.068 1 19c0 3.038 4.499 4.651 7.213 5.217.503 1.912 1.287 4.783 1.287 4.783h3s.766-2.809 1.273-4.736c1.908.288 3.997.456 6.227.456 1.749 0 3.418-.103 4.948-.287.484 1.872 1.052 4.067 1.052 4.067h3s.61-2.345 1.102-4.26c1.497-.614 2.482-1.464 2.796-2.502.313.106.564.262.712.475.315.453.939.566 1.392.25.454-.315.566-.938.25-1.392z'/%3E%3Ccircle fill='%23292F33' cx='9.5' cy='16.5' r='1.5'/%3E%3C/svg%3E">
+    <div id="player">
+      <svg width="56" height="56" viewBox="0 0 36 36">
+        <path fill="#F4ABBA" d="M35.149 21.179c-.41-.588-1.16-.956-2.164-1.087.007-.198.015-.394.015-.592 0-5.247-5.82-9.5-13-9.5-2.088 0-4.059.36-5.807.997-.791-.864-1.91-1.997-2.693-1.997-.828 0-.897 1.325-.72 2.863-1.196.768-2.203 1.663-2.967 2.658C4.487 14.889 1 16.068 1 19c0 3.038 4.499 4.651 7.213 5.217.503 1.912 1.287 4.783 1.287 4.783h3s.766-2.809 1.273-4.736c1.908.288 3.997.456 6.227.456 1.749 0 3.418-.103 4.948-.287.484 1.872 1.052 4.067 1.052 4.067h3s.61-2.345 1.102-4.26c1.497-.614 2.482-1.464 2.796-2.502.313.106.564.262.712.475.315.453.939.566 1.392.25.454-.315.566-.938.25-1.392z"/>
+        <circle fill="#292F33" cx="9.5" cy="16.5" r="1.5"/>
+      </svg>
+    </div>
   </div>
 
   <div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
