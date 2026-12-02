@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Twemoji 逃げ切りゲーム</title>
+<!-- 1. Twemojiライブラリの読み込み -->
+<script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
 body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
@@ -11,9 +13,11 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 #hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 18px;border-radius:24px;font-weight:bold;font-size:15px;z-index:20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;gap:14px}
 #sc-box{color:#e67e22}
 #hp-box{color:#27ae60}
-#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:56px;height:56px}
-#player{width:56px;height:56px;transition:transform 0.1s ease}
-.ent{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+#player{width:56px;height:56px;font-size:48px;line-height:56px;text-align:center;transition:transform 0.1s ease}
+.ent{position:absolute;transform:translate(-50%,-50%);pointer-events:none;text-align:center;display:flex;align-items:center;justify-content:center}
+/* Twemojiで置き換えられたimg.emojiのサイズ調整 */
+img.emoji{width:100%;height:100%;display:block;pointer-events:none}
 #over{position:fixed;inset:0;background:rgba(0,0,0,.8);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50}
 #btn{background:#2ecc71;color:#fff;border:none;padding:12px 32px;font-size:18px;font-weight:bold;border-radius:25px;margin-top:16px}
 #credit{position:fixed;bottom:6px;right:10px;font-size:10px;color:#333;opacity:.6;pointer-events:none}
@@ -24,26 +28,16 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 <body>
 <div id="game">
   <div id="hud">
-    <span id="sc-box">生存: <span id="sc">0</span> 秒</span>
+    <span id="sc-box">生存: <span id="sc">0.0</span> 秒</span>
     <span id="hp-box">HP: <span id="hp-t">1000</span></span>
   </div>
 
-  <!-- 目的地（Twemoji 🚩: 1f6a9） -->
-  <div id="flag" class="ent" style="width:28px;height:28px;display:none">
-    <svg width="28" height="28" viewBox="0 0 36 36">
-      <path fill="#DD2E44" d="M32 5H9v16h23l-4-8z"/>
-      <path fill="#66757F" d="M9 3c0-1.104-.896-2-2-2s-2 .896-2 2v31c0 1.104.896 2 2 2s2-.896 2-2V3z"/>
-    </svg>
-  </div>
+  <!-- 目的地 -->
+  <div id="flag" class="ent" style="width:28px;height:28px;font-size:24px;display:none">🚩</div>
 
-  <!-- プレイヤー（Twemoji 🐖: 1f416） -->
+  <!-- プレイヤー -->
   <div id="p-wrap">
-    <div id="player">
-      <svg width="56" height="56" viewBox="0 0 36 36">
-        <path fill="#F4ABBA" d="M35.149 21.179c-.41-.588-1.16-.956-2.164-1.087.007-.198.015-.394.015-.592 0-5.247-5.82-9.5-13-9.5-2.088 0-4.059.36-5.807.997-.791-.864-1.91-1.997-2.693-1.997-.828 0-.897 1.325-.72 2.863-1.196.768-2.203 1.663-2.967 2.658C4.487 14.889 1 16.068 1 19c0 3.038 4.499 4.651 7.213 5.217.503 1.912 1.287 4.783 1.287 4.783h3s.766-2.809 1.273-4.736c1.908.288 3.997.456 6.227.456 1.749 0 3.418-.103 4.948-.287.484 1.872 1.052 4.067 1.052 4.067h3s.61-2.345 1.102-4.26c1.497-.614 2.482-1.464 2.796-2.502.313.106.564.262.712.475.315.453.939.566 1.392.25.454-.315.566-.938.25-1.392z"/>
-        <circle fill="#292F33" cx="9.5" cy="16.5" r="1.5"/>
-      </svg>
-    </div>
+    <div id="player">🐖</div>
   </div>
 
   <div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
@@ -51,22 +45,54 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 </div>
 
 <script>
+// 2. 文字をTwemojiのSVG画像へ自動置き換えする設定
+const TWEMOJI_OPT = {
+  folder: 'svg',
+  ext: '.svg',
+  base: 'https://jsdelivr.net'
+};
+
+function convertToTwemoji(target) {
+  if (typeof twemoji !== 'undefined') {
+    twemoji.parse(target, TWEMOJI_OPT);
+  }
+}
+
+// 3. 画面の書き換わりをリアルタイム監視（MutationObserver）
+function initEmojiObserver() {
+  convertToTwemoji(document.body);
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        if (node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('emoji')) {
+          convertToTwemoji(node);
+        }
+      }
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+// 初期化実行
+initEmojiObserver();
+
 const game=document.getElementById('game'),pWrap=document.getElementById('p-wrap'),player=document.getElementById('player'),flag=document.getElementById('flag'),hpT=document.getElementById('hp-t'),hpBox=document.getElementById('hp-box'),scEl=document.getElementById('sc'),over=document.getElementById('over'),fsc=document.getElementById('fsc'),btn=document.getElementById('btn');
 let hp=1000,dead=false,inv=0,px=innerWidth/2,py=innerHeight/2,tx=px,ty=py,mov=false;
 let ene=[],tSpn=0,startTime=0,elapsed=0;
 pWrap.style.left=px+'px';pWrap.style.top=py+'px';
 
-const SVGS={
-  ene:'<svg width="42" height="42" viewBox="0 0 36 36"><path fill="#553788" d="M32 14v-4h-4V6h-4V2h-4v4h-4V2h-4v4H8v4H4v4H0v10h4v4h4v4h4v-4h12v4h4v-4h4v-4h4V14h-4zM12 18H8v-4h4v4zm16 0h-4v-4h4v4z"/><path fill="#9266CC" d="M28 10h-4V6h-4v4h-4V6h-4v4H8v4H4v10h4v4h20v-4h4V14h-4v-4zM12 18H8v-4h4v4zm16 0h-4v-4h4v4z"/></svg>',
-  anger:'<svg width="36" height="36" viewBox="0 0 36 36"><path fill="#DD2E44" d="M16 14h-4V6h4v8zm8 0h-4V6h4v8zm-8 16h-4v-8h4v8zm8 0h-4v-8h4v8zM14 16H6v-4h8v4zm16 0h-8v-4h8v4zM14 24H6v-4h8v4zm16 0h-8v-4h8v4z"/></svg>'
-};
-
-function makeSvg(type,s,x,y){
+// 絵文字要素を生成（追加された瞬間にMutationObserverがTwemoji SVGへ自動変換）
+function makeEmoji(char,s,x,y){
   const d=document.createElement('div');
-  d.className='ent';d.style.width=s+'px';d.style.height=s+'px';
-  d.style.left=x+'px';d.style.top=y+'px';
-  d.innerHTML=SVGS[type];
-  game.appendChild(d);return d;
+  d.className='ent';
+  d.style.width=s+'px';
+  d.style.height=s+'px';
+  d.style.fontSize=(s*0.85)+'px';
+  d.style.left=x+'px';
+  d.style.top=y+'px';
+  d.textContent=char;
+  game.appendChild(d);
+  return d;
 }
 
 game.addEventListener('pointerdown',e=>{
@@ -74,7 +100,7 @@ game.addEventListener('pointerdown',e=>{
   tx=e.clientX;ty=e.clientY;mov=true;
   if(tx>px)player.style.transform='scaleX(-1)';
   else if(tx<px)player.style.transform='scaleX(1)';
-  flag.style.left=tx+'px';flag.style.top=(ty-10)+'px';flag.style.display='block';
+  flag.style.left=tx+'px';flag.style.top=(ty-10)+'px';flag.style.display='flex';
 });
 
 btn.addEventListener('click',e=>{
@@ -93,7 +119,6 @@ function loop(t){
     elapsed=(t-startTime)/1000;
     scEl.textContent=elapsed.toFixed(1);
 
-    // プレイヤー移動
     if(mov){
       const dx=tx-px,dy=ty-py,d=Math.hypot(dx,dy);
       if(d<=5){px=tx;py=ty;mov=false;flag.style.display='none';}
@@ -101,7 +126,6 @@ function loop(t){
       pWrap.style.left=px+'px';pWrap.style.top=py+'px';
     }
 
-    // 経過時間に応じて敵の出現間隔が短くなり、上限数も増える
     const spawnInterval=Math.max(250,1300-elapsed*22);
     const maxEnemies=Math.min(50,10+Math.floor(elapsed*0.8));
 
@@ -109,10 +133,9 @@ function loop(t){
       tSpn=t;const s=Math.floor(Math.random()*4);
       const x=s===1?innerWidth+20:s===3?-20:Math.random()*innerWidth;
       const y=s===0?-20:s===2?innerHeight+20:Math.random()*innerHeight;
-      ene.push({x,y,el:makeSvg('ene',40,x,y)});
+      ene.push({x,y,el:makeEmoji('👾',40,x,y)});
     }
 
-    // 経過時間に応じて敵の移動速度もどんどん上がる
     const enemySpeed=Math.min(4.8,1.6+elapsed*0.05);
 
     for(let i=ene.length-1;i>=0;i--){
@@ -120,12 +143,11 @@ function loop(t){
       n.x+=dx/d*enemySpeed;n.y+=dy/d*enemySpeed;
       n.el.style.left=n.x+'px';n.el.style.top=n.y+'px';
 
-      // ブタと敵の当たり判定（100ダメージ）
       if(d<32&&t>inv){
         hp=Math.max(0,hp-100);inv=t+800;
         hpT.textContent=hp;
         hpBox.style.color=hp>500?'#27ae60':hp>200?'#d35400':'#c0392b';
-        const fx=makeSvg('anger',34,px,py-25);setTimeout(()=>fx.remove(),250);
+        const fx=makeEmoji('💢',34,px,py-25);setTimeout(()=>fx.remove(),250);
         if(hp<=0){
           dead=true;mov=false;
           fsc.textContent='生存記録: '+elapsed.toFixed(1)+' 秒';
