@@ -13,7 +13,6 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 #hp-box{color:#27ae60}
 #p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
 #player{width:54px;height:54px;display:block}
-#player-fb{display:none;font-size:48px;line-height:54px}
 #flag{position:absolute;width:14px;height:14px;border:3px solid #e74c3c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none}
 .bul{position:absolute;width:12px;height:12px;background:#f1c40f;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .ene{position:absolute;width:32px;height:32px;background:#8e44ad;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
@@ -33,8 +32,7 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
   </div>
   <div id="flag"></div>
   <div id="p-wrap">
-    <img id="player" src="https://jsdelivr.net" alt="" onerror="this.style.display='none';document.getElementById('player-fb').style.display='block'">
-    <span id="player-fb">🧍‍♂️</span>
+    <img id="player" src="https://jsdelivr.net" alt="🧍" onerror="this.outerHTML='<div style=\'font-size:46px;line-height:54px\'>🧍‍♂️</div>'">
   </div>
   <div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
