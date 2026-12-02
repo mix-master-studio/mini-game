@@ -2,20 +2,23 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>🐖 Twemoji ダンジョン逃げ切りゲーム</title>
+<!-- Twemoji正規CDN（みっくすえもじと同じバージョン） -->
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@17.0.3/dist/twemoji.min.js" crossorigin="anonymous"></script>
 <style>
   * {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     margin: 0;
     overflow: hidden;
-    background-color: #1a1a24;
-    font-family: sans-serif;
+    background-color: #12121a;
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
   }
 
   #gameCanvas {
@@ -23,14 +26,16 @@
     width: 100vw;
     height: 100vh;
     cursor: pointer;
+    touch-action: manipulation;
   }
 
-  #emoji-pool {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    opacity: 0;
+  /* HTML上の絵文字をテキストと美しく揃えるスタイル */
+  img.emoji {
+    height: 1em;
+    width: 1em;
+    margin: 0 0.05em;
+    vertical-align: -0.15em;
+    display: inline-block;
     pointer-events: none;
   }
 
@@ -39,64 +44,87 @@
     top: 14px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(20, 20, 30, 0.88);
-    border: 2px solid #4a4a68;
+    background: linear-gradient(135deg, rgba(20, 20, 32, 0.92) 0%, rgba(30, 30, 48, 0.88) 100%);
+    border: 1.5px solid #5c5c82;
     color: #fff;
-    padding: 8px 18px;
+    padding: 7px 18px;
     border-radius: 26px;
-    font-weight: bold;
-    font-size: 15px;
+    font-weight: 900;
+    font-size: 14px;
     z-index: 20;
     white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     display: flex;
     align-items: center;
     gap: 14px;
   }
 
-  #sc-box { color: #f39c12; }
+  #sc-box { color: #f1c40f; }
   #hp-box { color: #2ecc71; }
 
   #sound-btn {
-    background: #34344e;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
     color: #fff;
-    border: 1px solid #5c5c82;
+    border: 1px solid #7dd3fc;
+    border-bottom: 2.5px solid #0369a1;
     border-radius: 14px;
-    padding: 3px 10px;
-    font-size: 13px;
-    font-weight: bold;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
     cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+  }
+  #sound-btn.off {
+    background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+    border-color: #cbd5e1;
+    border-bottom: 2.5px solid #475569;
+    box-shadow: none;
   }
 
   #over {
     position: fixed;
     inset: 0;
-    background: rgba(10, 10, 16, 0.85);
+    background: rgba(10, 10, 18, 0.88);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     color: #fff;
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     z-index: 50;
+    animation: popIn 0.25s ease-out;
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
   }
 
   #over h2 {
-    font-size: 30px;
+    font-size: 28px;
     margin: 0 0 12px;
     color: #ff6b6b;
+    text-shadow: 0 0 14px rgba(255, 107, 107, 0.5);
   }
 
   #btn {
-    background: #2ecc71;
+    background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
     color: #fff;
-    border: none;
-    padding: 14px 36px;
+    border: 1.5px solid #a8f5c8;
+    border-bottom: 4px solid #1e8449;
+    padding: 13px 38px;
     font-size: 18px;
-    font-weight: bold;
+    font-weight: 900;
     border-radius: 30px;
-    margin-top: 20px;
+    margin-top: 22px;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.4);
+    box-shadow: 0 6px 16px rgba(46, 204, 113, 0.35);
+  }
+  #btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
   }
 
   #credit {
@@ -104,7 +132,7 @@
     bottom: 6px;
     right: 10px;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.4);
     pointer-events: none;
     z-index: 15;
   }
@@ -113,156 +141,188 @@
 <body>
 
   <div id="hud">
-    <span id="sc-box">生存: <span id="sc">0.0</span> 秒</span>
-    <span id="hp-box">HP: <span id="hp-t">1000</span></span>
+    <span id="sc-box">⏳ 生存: <span id="sc">0.0</span> 秒</span>
+    <span id="hp-box">❤️ HP: <span id="hp-t">1000</span></span>
     <button id="sound-btn">🔊 ON</button>
   </div>
 
   <canvas id="gameCanvas"></canvas>
 
-  <div id="emoji-pool">
-    <span id="src-pig">🐖</span>
-    <span id="src-enemy">👾</span>
-    <span id="src-flag">🚩</span>
-    <span id="src-anger">💢</span>
-  </div>
-
   <div id="over">
-    <h2>ゲームオーバー</h2>
+    <h2>💀 ゲームオーバー 💀</h2>
     <div id="fsc" style="font-size: 22px; color: #f1c40f; font-weight: bold;"></div>
-    <button id="btn">もういちど</button>
+    <button id="btn">🔄 もういちど</button>
   </div>
 
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
 
-<script src="https://jsdelivr.net" crossorigin="anonymous" defer></script>
 <script>
-  function convertToTwemoji(element) {
-    if (typeof twemoji === "undefined" || !element) return;
-    twemoji.parse(element, { folder: "svg", ext: ".svg" });
-  }
+  // --- ① Twemoji プリローダー（Canvas用高速キャッシュ） ---
+  const TWEMOJI_SVG_BASE = "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/";
+  const emojiImages = {
+    pig:   { code: "1f416", img: new Image(), char: "🐖" }, // 豚
+    enemy: { code: "1f47e", img: new Image(), char: "👾" }, // インベーダー
+    flag:  { code: "1f6a9", img: new Image(), char: "🚩" }, // 旗
+    anger: { code: "1f4a2", img: new Image(), char: "💢" }  // 怒り
+  };
 
-  let isConverting = false;
-  function startEmojiObserver() {
-    if (typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver((mutations) => {
-      if (isConverting) return;
-      mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
-          if (node.nodeType === 1 && !node.classList.contains("emoji")) {
-            isConverting = true;
-            convertToTwemoji(node);
-            isConverting = false;
-          }
-        });
-      });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+  // 起動時に画像を非同期プリロード（ブロックなし）
+  Object.keys(emojiImages).forEach(k => {
+    const item = emojiImages[k];
+    item.img.crossOrigin = "anonymous";
+    item.img.decoding = "async";
+    item.img.src = `${TWEMOJI_SVG_BASE}${item.code}.svg`;
+  });
+
+  // DOM全体のTwemoji適用関数
+  function applyTwemoji(el) {
+    if (typeof twemoji !== "undefined" && el) {
+      twemoji.parse(el, { folder: "svg", ext: ".svg" });
+    }
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    convertToTwemoji(document.body);
-    startEmojiObserver();
+    applyTwemoji(document.body);
   });
 
-  const imgCache = {};
-  function getTwemojiImg(id) {
-    if (imgCache[id] && imgCache[id].complete && imgCache[id].naturalWidth > 0) {
-      return imgCache[id];
-    }
-    const el = document.getElementById(id);
-    if (el) {
-      const img = el.querySelector("img.emoji");
-      if (img) {
-        imgCache[id] = img;
-        return img;
-      } else if (typeof twemoji !== "undefined") {
-        convertToTwemoji(el);
-      }
-    }
-    return null;
-  }
-
-  // --- Web Audio API（BGM & SE） ---
+  // --- ② Web Audio API 本格シンセBGM & SE（みっくすえもじ準拠） ---
   let audioCtx = null;
   let soundOn = true;
-  let bgmTimer = null;
+  let bgmInterval = null;
   let bgmStep = 0;
+  let noiseBuffer = null;
   const soundBtn = document.getElementById("sound-btn");
 
-  const bgmNotes = [
-    146.83, 174.61, 220.00, 174.61,
-    130.81, 164.81, 196.00, 164.81,
-    116.54, 146.83, 174.61, 146.83,
-    110.00, 138.59, 164.81, 220.00
+  // ダンジョン探索ファンタジー進行（Aマイナー進行）
+  const bgmLeadNotes = [
+    220.00, 261.63, 329.63, 293.66, 220.00, 329.63, 392.00, 329.63,
+    246.94, 293.66, 369.99, 329.63, 440.00, 392.00, 329.63, 293.66
+  ];
+  const bgmBassNotes = [
+    110.00, 110.00, 164.81, 110.00, 130.81, 130.81, 196.00, 130.81,
+    123.47, 123.47, 185.00, 123.47, 146.83, 130.81, 123.47, 110.00
   ];
 
   function initAudio() {
-    if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) audioCtx = new AudioContext();
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-    if (!bgmTimer && soundOn) {
-      startBgm();
-    }
+    try {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (audioCtx && !noiseBuffer) {
+        const len = Math.floor(audioCtx.sampleRate * 0.08);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (soundOn && !bgmInterval && !dead) {
+        startBgm();
+      }
+    } catch (e) {}
   }
 
-  function playTone(freq, type, duration, vol) {
+  function playTone(freq, type, duration, vol, delay = 0) {
+    if (!soundOn || !audioCtx || !freq) return;
+    try {
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    } catch (e) {}
+  }
+
+  function playKick() {
     if (!soundOn || !audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(vol, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + duration);
+    try {
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, t);
+      osc.frequency.exponentialRampToValueAtTime(38, t + 0.09);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.10);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.10);
+    } catch (e) {}
+  }
+
+  function playHat() {
+    if (!soundOn || !audioCtx || !noiseBuffer) return;
+    try {
+      const t = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 6000;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.025, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(t);
+      src.stop(t + 0.035);
+    } catch (e) {}
   }
 
   function startBgm() {
-    if (bgmTimer) clearInterval(bgmTimer);
-    bgmTimer = setInterval(() => {
+    stopBgm();
+    bgmStep = 0;
+    bgmInterval = setInterval(() => {
       if (!soundOn || dead || !audioCtx) return;
-      const freq = bgmNotes[bgmStep % bgmNotes.length];
-      playTone(freq, "triangle", 0.24, 0.05);
-      if (bgmStep % 4 === 0) {
-        playTone(freq / 2, "sine", 0.35, 0.07);
-      }
+      const step = bgmStep % 16;
+      const lead = bgmLeadNotes[step];
+      const bass = bgmBassNotes[step];
+
+      // メロディ & ベースライン
+      playTone(lead, "triangle", 0.18, 0.045);
+      playTone(bass, "sawtooth", 0.20, 0.03);
+
+      // ドラムトラック（4つ打ちキック ＋ 裏打ちハット）
+      if (step % 4 === 0) playKick();
+      if (step % 2 === 1) playHat();
+
       bgmStep++;
-    }, 260);
+    }, 200);
+  }
+
+  function stopBgm() {
+    if (bgmInterval) {
+      clearInterval(bgmInterval);
+      bgmInterval = null;
+    }
   }
 
   function playMoveSe() {
-    playTone(520, "sine", 0.08, 0.06);
+    playTone(587.33, "sine", 0.06, 0.06);
+    playTone(880.00, "sine", 0.06, 0.04, 0.03);
   }
 
   function playHitSe() {
     if (!soundOn || !audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(160, now);
-    osc.frequency.exponentialRampToValueAtTime(45, now + 0.22);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.22);
+    playTone(190, "sawtooth", 0.12, 0.14);
+    playTone(90, "triangle", 0.20, 0.16, 0.03);
   }
 
   function playOverSe() {
     if (!soundOn || !audioCtx) return;
-    const notes = [293.66, 277.18, 261.63, 220.00];
+    const notes = [329.63, 293.66, 261.63, 220.00, 164.81];
     notes.forEach((f, idx) => {
-      setTimeout(() => playTone(f, "sawtooth", 0.3, 0.09), idx * 180);
+      playTone(f, "sawtooth", 0.35, 0.09, idx * 0.14);
     });
   }
 
@@ -270,10 +330,16 @@
     e.stopPropagation();
     soundOn = !soundOn;
     soundBtn.textContent = soundOn ? "🔊 ON" : "🔇 OFF";
-    if (soundOn) initAudio();
+    soundBtn.classList.toggle("off", !soundOn);
+    if (soundOn) {
+      initAudio();
+      if (!dead) startBgm();
+    } else {
+      stopBgm();
+    }
   });
 
-  // --- ダンジョン背景の焼き付け ---
+  // --- ③ ゲーム本体 & Canvas描画最適化 ---
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d", { alpha: false });
   const hpT = document.getElementById("hp-t");
@@ -286,67 +352,49 @@
   const bgCanvas = document.createElement("canvas");
   const bgCtx = bgCanvas.getContext("2d", { alpha: false });
 
-  let W = innerWidth;
-  let H = innerHeight;
+  let W = window.innerWidth;
+  let H = window.innerHeight;
 
   function bakeDungeonBackground() {
     bgCanvas.width = W;
     bgCanvas.height = H;
 
-    bgCtx.fillStyle = "#222230";
+    bgCtx.fillStyle = "#1e1e2a";
     bgCtx.fillRect(0, 0, W, H);
 
-    const tileW = 64;
-    const tileH = 48;
+    const tileW = 56;
+    const tileH = 42;
 
     for (let row = 0; row * tileH < H + tileH; row++) {
       const offsetX = (row % 2 === 1) ? -tileW / 2 : 0;
       for (let col = 0; col * tileW < W + tileW; col++) {
         const x = col * tileW + offsetX;
         const y = row * tileH;
-        const shade = ((row * 7 + col * 13) % 5) * 3;
-        bgCtx.fillStyle = `rgb(${40 + shade}, ${40 + shade}, ${54 + shade})`;
+        const shade = ((row * 5 + col * 11) % 5) * 3;
+        bgCtx.fillStyle = `rgb(${36 + shade}, ${36 + shade}, ${50 + shade})`;
         bgCtx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
 
-        bgCtx.fillStyle = "rgba(255, 255, 255, 0.06)";
-        bgCtx.fillRect(x + 2, y + 2, tileW - 4, 2);
-        bgCtx.fillRect(x + 2, y + 2, 2, tileH - 4);
+        bgCtx.fillStyle = "rgba(255, 255, 255, 0.05)";
+        bgCtx.fillRect(x + 2, y + 2, tileW - 4, 1.5);
+        bgCtx.fillRect(x + 2, y + 2, 1.5, tileH - 4);
 
         bgCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
-        bgCtx.fillRect(x + 2, y + tileH - 4, tileW - 4, 2);
+        bgCtx.fillRect(x + 2, y + tileH - 3.5, tileW - 4, 1.5);
       }
     }
 
-    const count = Math.floor((W * H) / 12000);
-    for (let i = 0; i < count; i++) {
-      const dx = Math.random() * W;
-      const dy = Math.random() * H;
-      if (Math.random() < 0.5) {
-        bgCtx.strokeStyle = "rgba(10, 10, 16, 0.5)";
-        bgCtx.lineWidth = 1.5;
-        bgCtx.beginPath();
-        bgCtx.moveTo(dx, dy);
-        bgCtx.lineTo(dx + 6, dy + 4);
-        bgCtx.lineTo(dx + 3, dy + 10);
-        bgCtx.stroke();
-      } else {
-        bgCtx.fillStyle = "rgba(255, 255, 255, 0.05)";
-        bgCtx.beginPath();
-        bgCtx.arc(dx, dy, 2.5, 0, Math.PI * 2);
-        bgCtx.fill();
-      }
-    }
-
-    const rad = bgCtx.createRadialGradient(W / 2, H / 2, W * 0.15, W / 2, H / 2, Math.max(W, H) * 0.75);
-    rad.addColorStop(0, "rgba(255, 210, 140, 0.08)");
-    rad.addColorStop(0.6, "rgba(0, 0, 0, 0.15)");
-    rad.addColorStop(1, "rgba(5, 5, 12, 0.65)");
+    // 周囲を暗くするビネット効果
+    const rad = bgCtx.createRadialGradient(W / 2, H / 2, W * 0.18, W / 2, H / 2, Math.max(W, H) * 0.72);
+    rad.addColorStop(0, "rgba(255, 230, 160, 0.06)");
+    rad.addColorStop(0.55, "rgba(0, 0, 0, 0.2)");
+    rad.addColorStop(1, "rgba(5, 5, 12, 0.72)");
     bgCtx.fillStyle = rad;
     bgCtx.fillRect(0, 0, W, H);
   }
+
   function resizeCanvas() {
-    W = innerWidth;
-    H = innerHeight;
+    W = window.innerWidth;
+    H = window.innerHeight;
     canvas.width = W;
     canvas.height = H;
     bakeDungeonBackground();
@@ -392,22 +440,24 @@
     shakeTime = 0;
     startTime = 0;
     elapsed = 0;
-    bgmStep = 0;
     hpT.textContent = 1000;
     hpBox.style.color = "#2ecc71";
     scEl.textContent = "0.0";
     px = W / 2;
     py = H / 2;
+    tx = px;
+    ty = py;
     mov = false;
     facingRight = false;
     enemies = [];
     particles = [];
     angerPopups = [];
     over.style.display = "none";
+    startBgm();
   });
 
   function spawnHitParticles(x, y) {
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       const angle = Math.random() * Math.PI * 2;
       const spd = 2 + Math.random() * 4.5;
       particles.push({
@@ -415,31 +465,34 @@
         vx: Math.cos(angle) * spd,
         vy: Math.sin(angle) * spd,
         life: 1.0,
-        color: i % 2 === 0 ? "#ff5252" : "#ffca28",
+        color: i % 2 === 0 ? "#ff5252" : "#f1c40f",
         size: 3 + Math.random() * 3.5
       });
     }
   }
 
-  function drawCharacter(img, fallbackChar, x, y, size, flipX = false, bobOffset = 0, alpha = 1) {
+  // Twemojiキャッシュ画像描画関数（ロード未完了時はテキスト絵文字をフォールバック描画）
+  function drawCharacter(emojiKey, x, y, size, flipX = false, bobOffset = 0, alpha = 1) {
+    const item = emojiImages[emojiKey];
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    // 影
+    ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
     ctx.beginPath();
-    ctx.ellipse(x, y + size * 0.38, size * 0.36, size * 0.14, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + size * 0.38, size * 0.36, size * 0.13, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.translate(x, y + bobOffset);
     if (flipX) ctx.scale(-1, 1);
 
-    if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, -size / 2, -size / 2, size, size);
+    if (item && item.img && item.img.complete && item.img.naturalWidth > 0) {
+      ctx.drawImage(item.img, -size / 2, -size / 2, size, size);
     } else {
-      ctx.font = `${size * 0.85}px sans-serif`;
+      ctx.font = `${size * 0.82}px sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(fallbackChar, 0, 0);
+      ctx.fillText(item ? item.char : "❓", 0, 0);
     }
     ctx.restore();
   }
@@ -460,23 +513,23 @@
           py = ty;
           mov = false;
         } else {
-          px += (dx / d) * 5;
-          py += (dy / d) * 5;
+          px += (dx / d) * 5.2;
+          py += (dy / d) * 5.2;
         }
       }
 
-      const spawnInterval = Math.max(250, 1300 - elapsed * 22);
-      const maxEnemies = Math.min(45, 10 + Math.floor(elapsed * 0.8));
+      const spawnInterval = Math.max(220, 1200 - elapsed * 24);
+      const maxEnemies = Math.min(48, 8 + Math.floor(elapsed * 0.9));
 
       if (t - tSpn > spawnInterval && enemies.length < maxEnemies) {
         tSpn = t;
         const s = Math.floor(Math.random() * 4);
-        const x = s === 1 ? W + 24 : s === 3 ? -24 : Math.random() * W;
-        const y = s === 0 ? -24 : s === 2 ? H + 24 : Math.random() * H;
+        const x = s === 1 ? W + 26 : s === 3 ? -26 : Math.random() * W;
+        const y = s === 0 ? -26 : s === 2 ? H + 26 : Math.random() * H;
         enemies.push({ x, y, phase: Math.random() * 6 });
       }
 
-      const enemySpeed = Math.min(4.8, 1.6 + elapsed * 0.05);
+      const enemySpeed = Math.min(5.0, 1.8 + elapsed * 0.05);
       for (let i = enemies.length - 1; i >= 0; i--) {
         const n = enemies[i];
         const dx = px - n.x;
@@ -485,7 +538,7 @@
         n.x += (dx / d) * enemySpeed;
         n.y += (dy / d) * enemySpeed;
 
-        if (d < 30 && t > inv) {
+        if (d < 32 && t > inv) {
           hp = Math.max(0, hp - 100);
           inv = t + 800;
           shakeTime = t + 220;
@@ -494,11 +547,12 @@
 
           playHitSe();
           spawnHitParticles(px, py);
-          angerPopups.push({ x: px, y: py - 30, life: 1.0 });
+          angerPopups.push({ x: px, y: py - 32, life: 1.0 });
 
           if (hp <= 0) {
             dead = true;
             mov = false;
+            stopBgm();
             playOverSe();
             fsc.textContent = "生存記録: " + elapsed.toFixed(1) + " 秒";
             over.style.display = "flex";
@@ -513,13 +567,10 @@
       ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
 
+    // 背景描画（焼き付け済みオフスクリーンCanvasから転送）
     ctx.drawImage(bgCanvas, 0, 0);
 
-    const imgPig = getTwemojiImg("src-pig");
-    const imgEnemy = getTwemojiImg("src-enemy");
-    const imgFlag = getTwemojiImg("src-flag");
-    const imgAnger = getTwemojiImg("src-anger");
-
+    // 目的地の旗
     if (mov) {
       const ringRadius = 10 + Math.sin(t / 120) * 4;
       ctx.strokeStyle = "rgba(255, 107, 107, 0.75)";
@@ -527,18 +578,21 @@
       ctx.beginPath();
       ctx.arc(tx, ty, ringRadius, 0, Math.PI * 2);
       ctx.stroke();
-      drawCharacter(imgFlag, "🚩", tx + 6, ty - 14, 28, false, 0, 1);
+      drawCharacter("flag", tx + 6, ty - 14, 28, false, 0, 1);
     }
 
+    // 敵（インベーダー）
     for (const n of enemies) {
       const bob = Math.sin(t / 140 + n.phase) * 3;
-      drawCharacter(imgEnemy, "👾", n.x, n.y, 40, false, bob, 1);
+      drawCharacter("enemy", n.x, n.y, 42, false, bob, 1);
     }
 
-    const pigAlpha = (t < inv && Math.floor(t / 75) % 2 === 0) ? 0.3 : 1.0;
+    // プレイヤー（ブタ）
+    const pigAlpha = (t < inv && Math.floor(t / 75) % 2 === 0) ? 0.35 : 1.0;
     const pigBob = mov ? -Math.abs(Math.sin(t / 70)) * 6 : Math.sin(t / 250) * 1.5;
-    drawCharacter(imgPig, "🐖", px, py, 54, facingRight, pigBob, pigAlpha);
+    drawCharacter("pig", px, py, 54, facingRight, pigBob, pigAlpha);
 
+    // ヒット火花パーティクル
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -556,6 +610,7 @@
     }
     ctx.globalAlpha = 1;
 
+    // 怒りマーク（💢）
     for (let i = angerPopups.length - 1; i >= 0; i--) {
       const a = angerPopups[i];
       a.y -= 0.8;
@@ -564,10 +619,7 @@
         angerPopups.splice(i, 1);
         continue;
       }
-      ctx.globalAlpha = a.life;
-      if (imgAnger && imgAnger.complete && imgAnger.naturalWidth > 0) {
-        ctx.drawImage(imgAnger, a.x - 16, a.y - 16, 32, 32);
-      }
+      drawCharacter("anger", a.x, a.y, 32, false, 0, a.life);
     }
     ctx.globalAlpha = 1;
 
