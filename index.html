@@ -11,8 +11,8 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
 #hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);padding:8px 18px;border-radius:24px;font-weight:bold;font-size:15px;z-index:20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;gap:14px}
 #sc-box{color:#e67e22}
 #hp-box{color:#27ae60}
-#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
-#player{width:54px;height:54px;display:block}
+#p-wrap{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:15;width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+#player{width:56px;height:56px;display:block;transition:transform 0.1s ease}
 #flag{position:absolute;width:14px;height:14px;border:3px solid #e74c3c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none}
 .bul{position:absolute;width:12px;height:12px;background:#f1c40f;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .ene{position:absolute;width:32px;height:32px;background:#8e44ad;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
@@ -32,7 +32,7 @@ body{margin:0;overflow:hidden;background:#a8e6cf;font-family:sans-serif}
   </div>
   <div id="flag"></div>
   <div id="p-wrap">
-    <img id="player" src="https://jsdelivr.net" alt="🧍" onerror="this.outerHTML='<div style=\'font-size:46px;line-height:54px\'>🧍‍♂️</div>'">
+    <img id="player" src="https://jsdelivr.net" alt="🐖" onerror="this.outerHTML='<div id=\'player\' style=\'font-size:46px;line-height:56px\'>🐖</div>'">
   </div>
   <div id="over"><h2>ゲームオーバー</h2><div id="fsc" style="font-size:20px"></div><button id="btn">もういちど</button></div>
   <div id="credit">Emoji graphics by Twemoji (CC-BY 4.0)</div>
@@ -52,6 +52,11 @@ function makeBox(cls,x,y){
 game.addEventListener('pointerdown',e=>{
   if(dead||e.target===btn)return;
   tx=e.clientX;ty=e.clientY;mov=true;
+  const pl=document.getElementById('player');
+  if(pl){
+    if(tx>px)pl.style.transform='scaleX(-1)';
+    else if(tx<px)pl.style.transform='scaleX(1)';
+  }
   flag.style.left=tx+'px';flag.style.top=ty+'px';flag.style.display='block';
 });
 btn.addEventListener('click',e=>{
@@ -59,6 +64,8 @@ btn.addEventListener('click',e=>{
   hpT.textContent=1000;hpBox.style.color='#27ae60';scEl.textContent=0;
   px=innerWidth/2;py=innerHeight/2;mov=false;flag.style.display='none';
   pWrap.style.left=px+'px';pWrap.style.top=py+'px';pWrap.classList.remove('inv');
+  const pl=document.getElementById('player');
+  if(pl)pl.style.transform='scaleX(1)';
   bul.forEach(b=>b.el.remove());ene.forEach(n=>n.el.remove());bul=[];ene=[];
   over.style.display='none';
 });
@@ -78,7 +85,7 @@ function loop(t){
       ene.push({x,y,el:makeBox('ene',x,y)});
     }
     if(t-tShot>450&&ene.length>0){
-      tShot=t;let near=ene,md=1e9;
+      tShot=t;let near=ene[0],md=1e9;
       for(const n of ene){const d=Math.hypot(n.x-px,n.y-py);if(d<md){md=d;near=n;}}
       const dx=near.x-px,dy=near.y-py,d=Math.hypot(dx,dy)||1;
       bul.push({x:px,y:py,vx:dx/d*9,vy:dy/d*9,el:makeBox('bul',px,py)});
