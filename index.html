@@ -47,19 +47,21 @@
     background: linear-gradient(135deg, rgba(16, 15, 26, 0.94) 0%, rgba(30, 26, 46, 0.92) 100%);
     border: 2px solid #6d598a;
     color: #fff;
-    padding: 6px 18px;
+    padding: 6px 14px;
     border-radius: 28px;
     font-weight: 900;
-    font-size: 13.5px;
+    font-size: clamp(11px, 3.1vw, 13.5px);
     z-index: 20;
     white-space: nowrap;
+    max-width: calc(100vw - 16px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     display: none;
     align-items: center;
-    gap: 14px;
+    gap: clamp(8px, 2.5vw, 14px);
   }
 
   #sc-box { color: #f1c40f; }
+  #hi-box { color: #fde047; }
   #tm-box { color: #38bdf8; }
   #hp-box { color: #2ecc71; }
 
@@ -159,7 +161,7 @@
 
   #title-header {
     position: fixed;
-    top: 28%;
+    top: 22%;
     left: 50%;
     transform: translateX(-50%);
     width: 90%;
@@ -191,10 +193,23 @@
       0 6px 16px rgba(0, 0, 0, 0.85);
   }
 
+  #title-best {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(30, 25, 50, 0.9) 0%, rgba(49, 36, 74, 0.88) 100%);
+    border: 1.5px solid rgba(250, 204, 21, 0.6);
+    color: #fde047;
+    font-size: clamp(13px, 3.6vw, 15.5px);
+    font-weight: 900;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  }
+
   /* タイトル画面の真ん中に配置 */
   #tap-to-start {
     position: fixed;
-    top: 52%;
+    top: 55%;
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: clamp(20px, 5vw, 26px);
@@ -379,6 +394,7 @@
 
   <div id="hud">
     <span id="sc-box">⭐ <span id="sc">0</span> pt</span>
+    <span id="hi-box">🏆 <span id="hi-sc">0</span> pt</span>
     <span id="tm-box">⏰ <span id="tm">15.0</span>s</span>
     <span id="hp-box">❤️ <span id="hp-t">1000</span></span>
   </div>
@@ -400,6 +416,7 @@
     <div id="title-header">
       <div id="title-emblem">🔮🐖🌀</div>
       <h1 id="game-title">転移魔方陣と絵文字</h1>
+      <div id="title-best">🏆 最高スコア: <span id="title-hi-sc">0</span> pt</div>
     </div>
     <div id="tap-to-start">Tap to Start</div>
   </div>
@@ -704,6 +721,8 @@
   const hpT = document.getElementById("hp-t");
   const hpBox = document.getElementById("hp-box");
   const scEl = document.getElementById("sc");
+  const hiScEl = document.getElementById("hi-sc");
+  const titleHiScEl = document.getElementById("title-hi-sc");
   const tmEl = document.getElementById("tm");
 
   const titleScreen = document.getElementById("title-screen");
@@ -829,15 +848,41 @@
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
 
-  // --- ④ ゲームステート ---
+  // --- ④ ゲームステート & 最高スコア管理 ---
+  const HIGH_SCORE_KEY = "teleport_magic_emoji_high_score_v1";
   let gameState = "title"; // "title" | "playing" | "over"
   let score = 0;
+  let highScore = 0;
   let timeLeft = 15.0;
   let elapsedTime = 0; // 時間経過による加速用（⏰を取っても減らない）
   let hp = 1000;
   let inv = 0;
   let shakeTime = 0;
   let damageFlash = 0;
+
+  function loadHighScore() {
+    try {
+      const saved = localStorage.getItem(HIGH_SCORE_KEY);
+      const parsed = Number(saved);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        highScore = Math.floor(parsed);
+      }
+    } catch (e) {}
+  }
+
+  function saveHighScore(val) {
+    try {
+      localStorage.setItem(HIGH_SCORE_KEY, String(val));
+    } catch (e) {}
+  }
+
+  function updateHighScoreUI() {
+    hiScEl.textContent = highScore;
+    titleHiScEl.textContent = highScore;
+  }
+
+  loadHighScore();
+  updateHighScoreUI();
 
   let isPointerDown = false;
   let activePointerId = null;
@@ -881,6 +926,16 @@
       r -= item.weight;
     }
     return "carrot";
+  }
+
+  function getItemSize(type) {
+    if (type === "turtle" || type === "ghost") return 33;
+    if (type === "bat") return 31;
+    return 29;
+  }
+
+  function getItemRadius(type) {
+    return getItemSize(type) * 0.5;
   }
 
   // --- ドラッグ操作専用コントロール ---
@@ -972,6 +1027,7 @@
     py = Math.min(maxPlayableY(), H * 0.72);
     resetDragState();
     facingRight = false;
+    updateHighScoreUI();
     over.style.display = "none";
     hud.style.display = "none";
     titleScreen.style.display = "flex";
@@ -982,6 +1038,11 @@
     resetDragState();
     stopBgm();
     playOverSe();
+    if (score > highScore) {
+      highScore = score;
+      saveHighScore(highScore);
+    }
+    updateHighScoreUI();
     overTitle.innerHTML = titleText;
     applyTwemoji(overTitle);
     causeEl.textContent = causeText;
@@ -1011,6 +1072,7 @@
     lastTime = 0;
 
     scEl.textContent = "0";
+    updateHighScoreUI();
     tmEl.textContent = "15.0";
     hpT.textContent = 1000;
     hpBox.style.color = "#2ecc71";
@@ -1124,15 +1186,16 @@
     ctx.restore();
   }
 
-  // --- 下・左右斜め下からのスポーン座標計算 ---
-  function getLowerSpawnPosition(cx, cy, isEnemy) {
+  // --- 下・左右斜め下からのスポーン座標計算（既存アイテムとの重なりも回避） ---
+  function getLowerSpawnPosition(cx, cy, type, isEnemy) {
     const bottomY = H - BOTTOM_AD_MARGIN + 8;
     const sideMinY = cy + (bottomY - cy) * 0.52;
+    const myRadius = getItemRadius(type);
 
     let sx = W / 2;
     let sy = bottomY;
 
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 8; attempt++) {
       const r = Math.random();
       if (r < 0.54) {
         // 画面の下から
@@ -1148,11 +1211,73 @@
         sy = sideMinY + Math.random() * Math.max(20, bottomY - sideMinY);
       }
 
-      if (!isEnemy || Math.hypot(sx - px, sy - py) >= 90) {
+      const farEnoughFromPlayer = !isEnemy || Math.hypot(sx - px, sy - py) >= 90;
+      const noOverlapWithItems = !items.some(it => {
+        const minDist = myRadius + getItemRadius(it.type) + 6;
+        return Math.hypot(sx - it.x, sy - it.y) < minDist;
+      });
+
+      if (farEnoughFromPlayer && noOverlapWithItems) {
         break;
       }
     }
     return { sx, sy };
+  }
+
+  // --- アイテム・食べ物・敵の重なり解消処理 ---
+  function separateItems(cx, cy) {
+    const n = items.length;
+    if (n < 2) return;
+
+    const passes = 3;
+    const minYLimit = 26;
+    const maxYLimit = H - BOTTOM_AD_MARGIN + 18;
+
+    for (let pass = 0; pass < passes; pass++) {
+      for (let i = 0; i < n; i++) {
+        const a = items[i];
+        const rA = getItemRadius(a.type);
+
+        for (let j = i + 1; j < n; j++) {
+          const b = items[j];
+          const rB = getItemRadius(b.type);
+          const minDist = rA + rB + 4;
+
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let dist = Math.hypot(dx, dy);
+
+          if (dist < minDist) {
+            if (dist < 0.001) {
+              const angle = (i * 1.7 + j * 2.3) % (Math.PI * 2);
+              dx = Math.cos(angle);
+              dy = Math.sin(angle);
+              dist = 1;
+            }
+
+            const overlap = minDist - dist;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            // 魔方陣の中心により近い方をあまり押し戻さないことで、中心付近での詰まりを防ぐ
+            const distACenter = Math.hypot(a.x - cx, a.y - cy);
+            const distBCenter = Math.hypot(b.x - cx, b.y - cy);
+            const weightA = distACenter <= distBCenter ? 0.25 : 0.75;
+            const weightB = 1 - weightA;
+
+            a.x -= nx * overlap * weightA;
+            a.y -= ny * overlap * weightA;
+            b.x += nx * overlap * weightB;
+            b.y += ny * overlap * weightB;
+
+            a.x = Math.max(-24, Math.min(W + 24, a.x));
+            a.y = Math.max(minYLimit, Math.min(maxYLimit, a.y));
+            b.x = Math.max(-24, Math.min(W + 24, b.x));
+            b.y = Math.max(minYLimit, Math.min(maxYLimit, b.y));
+          }
+        }
+      }
+    }
   }
 
   // --- ゲームロジック更新 ---
@@ -1199,7 +1324,7 @@
       tSpn = now;
       const type = pickRandomSpawnType();
       const isEnemy = Boolean(emojiImages[type].isEnemy);
-      const { sx, sy } = getLowerSpawnPosition(cx, cy, isEnemy);
+      const { sx, sy } = getLowerSpawnPosition(cx, cy, type, isEnemy);
 
       items.push({
         type: type,
@@ -1213,8 +1338,8 @@
       });
     }
 
-    // アイテム移動 & 吸い込み回転
-    for (let i = items.length - 1; i >= 0; i--) {
+    // 1. アイテム移動 & 吸い込み回転
+    for (let i = 0; i < items.length; i++) {
       const it = items[i];
       it.phase += dt * it.freq;
 
@@ -1227,7 +1352,6 @@
         const gdx = px - it.x;
         const gdy = py - it.y;
         const gDist = Math.hypot(gdx, gdy) || 1;
-        // お化けの追尾をほんの少し強化（0.55:0.45 → 0.51:0.49）
         vdx = vdx * 0.51 + (gdx / gDist) * vDist * 0.49;
         vdy = vdy * 0.51 + (gdy / gDist) * vDist * 0.49;
         vDist = Math.hypot(vdx, vdy);
@@ -1254,6 +1378,14 @@
 
       const distRatio = Math.max(0.25, Math.min(1.0, vDist / 220));
       it.spin += it.spinSpeed * (1.2 / distRatio) * dt;
+    }
+
+    // 2. 吸い込まれ中のアイテム・食べ物・敵が重ならないよう分離
+    separateItems(cx, cy);
+
+    // 3. 接触・吸い込み判定
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
 
       // 🐖 プレイヤーとの接触判定
       const distToPlayer = Math.hypot(it.x - px, it.y - py);
@@ -1289,6 +1421,11 @@
         } else {
           score += def.score;
           scEl.textContent = score;
+          if (score > highScore) {
+            highScore = score;
+            saveHighScore(highScore);
+            updateHighScoreUI();
+          }
           playGetSe(def.score);
           const color = def.score === 3 ? "#f59e0b" : (def.score === 2 ? "#ef4444" : "#fb923c");
           spawnItemParticles(it.x, it.y, color);
@@ -1362,7 +1499,7 @@
 
     // 3. アイテム・敵
     for (const it of items) {
-      const size = it.type === "turtle" ? 33 : (it.type === "bat" ? 31 : (it.type === "ghost" ? 33 : 29));
+      const size = getItemSize(it.type);
       drawEmoji(it.type, it.x, it.y, size, false, it.spin);
     }
 
