@@ -44,28 +44,34 @@
     top: 10px;
     left: 50%;
     transform: translateX(-50%);
+    transform-origin: top center;
     background: linear-gradient(135deg, rgba(16, 15, 26, 0.95) 0%, rgba(30, 26, 46, 0.93) 100%);
     border: 2px solid #7c66a1;
     color: #fff;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 30px;
     font-weight: 900;
-    font-size: clamp(13px, 3.7vw, 16.5px);
+    font-size: clamp(13px, 3.6vw, 17px);
     font-variant-numeric: tabular-nums;
     z-index: 20;
     white-space: nowrap;
-    max-width: calc(100vw - 12px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     display: none;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    gap: clamp(8px, 2.6vw, 16px);
+    gap: clamp(8px, 2.2vw, 16px);
   }
 
   #hud img.emoji {
-    height: 1.2em;
-    width: 1.2em;
+    height: 1.18em;
+    width: 1.18em;
+    margin: 0 0.05em 0 0;
+  }
+
+  .hud-unit {
+    font-size: 0.78em;
+    margin-left: 1px;
   }
 
   #sc-box { color: #f1c40f; }
@@ -169,10 +175,10 @@
 
   #title-header {
     position: fixed;
-    top: 20%;
+    top: 17%;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
+    width: 92%;
     text-align: center;
     pointer-events: none;
   }
@@ -203,22 +209,24 @@
 
   #title-best {
     display: inline-block;
-    margin-top: 14px;
-    padding: 8px 22px;
+    margin-top: 16px;
+    padding: 10px 24px;
     border-radius: 999px;
-    background: linear-gradient(135deg, rgba(30, 25, 50, 0.92) 0%, rgba(52, 37, 80, 0.9) 100%);
-    border: 2px solid rgba(250, 204, 21, 0.75);
+    background: linear-gradient(135deg, rgba(30, 25, 50, 0.94) 0%, rgba(56, 39, 86, 0.92) 100%);
+    border: 2.5px solid rgba(250, 204, 21, 0.85);
     color: #fde047;
-    font-size: clamp(16px, 4.4vw, 20px);
+    font-size: clamp(19px, 5.2vw, 27px);
     font-weight: 900;
-    text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
-    box-shadow: 0 4px 18px rgba(250, 204, 21, 0.2), 0 6px 16px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
+    max-width: 92vw;
+    text-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+    box-shadow: 0 6px 22px rgba(250, 204, 21, 0.25), 0 6px 18px rgba(0, 0, 0, 0.6);
   }
 
   /* タイトル画面の真ん中に配置 */
   #tap-to-start {
     position: fixed;
-    top: 56%;
+    top: 57%;
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: clamp(20px, 5vw, 26px);
@@ -414,9 +422,9 @@
 <body>
 
   <div id="hud">
-    <span id="sc-box">⭐ <span id="sc">0</span> pt</span>
-    <span id="hi-box">🏆 <span id="hi-sc">0</span> pt</span>
-    <span id="tm-box">⏰ <span id="tm">15.0</span>s</span>
+    <span id="sc-box">⭐ <span id="sc">0</span><span class="hud-unit">pt</span></span>
+    <span id="hi-box">🏆 <span id="hi-sc">0</span><span class="hud-unit">pt</span></span>
+    <span id="tm-box">⏰ <span id="tm">15.0</span><span class="hud-unit">s</span></span>
     <span id="hp-box">❤️ <span id="hp-t">1000</span></span>
   </div>
 
@@ -500,6 +508,7 @@
   let isParsingEmoji = false;
   function initEmojiObserver() {
     applyTwemoji(document.body);
+    fitHudToScreen(true);
     if (typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver((mutations) => {
       if (isParsingEmoji) return;
@@ -774,6 +783,23 @@
   let tx = px;
   let ty = py;
 
+  // HUDが常に1段のまま画面幅に収まるよう調整
+  let lastHudWidthCheckKey = "";
+  function fitHudToScreen(force = false) {
+    if (hud.style.display === "none") return;
+    const key = `${W}_${scEl.textContent.length}_${hiScEl.textContent.length}_${tmEl.textContent.length}_${hpT.textContent.length}`;
+    if (!force && key === lastHudWidthCheckKey) return;
+    lastHudWidthCheckKey = key;
+
+    hud.style.transform = "translateX(-50%)";
+    const maxW = W - 16;
+    const hudW = hud.scrollWidth;
+    if (hudW > maxW && hudW > 0) {
+      const s = maxW / hudW;
+      hud.style.transform = `translateX(-50%) scale(${s})`;
+    }
+  }
+
   function bakeDungeonBackground() {
     bgCanvas.width = W;
     bgCanvas.height = H;
@@ -867,6 +893,7 @@
     tx = Math.max(20, Math.min(W - 20, tx));
     ty = Math.max(30, Math.min(maxPlayableY(), ty));
     bakeDungeonBackground();
+    fitHudToScreen(true);
   }
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
@@ -903,6 +930,7 @@
     hiScEl.textContent = highScore;
     titleHiScEl.textContent = highScore;
     overHiScEl.textContent = highScore;
+    fitHudToScreen();
   }
 
   loadHighScore();
@@ -1105,6 +1133,7 @@
     ruleModal.style.display = "none";
     over.style.display = "none";
     hud.style.display = "flex";
+    fitHudToScreen(true);
 
     initAudio();
     if (soundOn) startBgm();
@@ -1309,6 +1338,7 @@
     elapsedTime += dt;
     timeLeft = Math.max(0, timeLeft - dt);
     tmEl.textContent = timeLeft.toFixed(1);
+    fitHudToScreen();
 
     if (timeLeft <= 0) {
       showGameOver("⌛ タイムアップ！ ⌛", "制限時間がなくなってしまった！");
@@ -1334,6 +1364,7 @@
     if (distToVortex < VORTEX_RADIUS + 11) {
       hp = 0;
       hpT.textContent = 0;
+      fitHudToScreen();
       spawnItemParticles(px, py, "#c084fc");
       showGameOver("🔮 転移の暴走に巻き込まれた！ 🔮", "転移魔法陣に触れてしまい異次元へと消滅した…");
       return;
@@ -1424,6 +1455,7 @@
             damageFlash = 1.0;
             hpT.textContent = hp;
             hpBox.style.color = hp > 500 ? "#2ecc71" : hp > 200 ? "#f1c40f" : "#ff5252";
+            fitHudToScreen();
 
             playHitSe();
             spawnItemParticles(px, py, "#ff4d4d");
@@ -1437,6 +1469,7 @@
         } else if (it.type === "clock") {
           timeLeft += def.time;
           tmEl.textContent = timeLeft.toFixed(1);
+          fitHudToScreen();
           playClockSe();
           spawnItemParticles(it.x, it.y, "#38bdf8");
           addPopup("+5.0s!", it.x, it.y - 18, "#38bdf8", 1.2);
@@ -1449,6 +1482,8 @@
             highScore = score;
             saveHighScore(highScore);
             updateHighScoreUI();
+          } else {
+            fitHudToScreen();
           }
           playGetSe(def.score);
           const color = def.score === 3 ? "#f59e0b" : (def.score === 2 ? "#ef4444" : "#fb923c");
@@ -1468,6 +1503,7 @@
           hp = Math.max(0, hp - 100);
           hpT.textContent = hp;
           hpBox.style.color = hp > 500 ? "#2ecc71" : hp > 200 ? "#f1c40f" : "#ff5252";
+          fitHudToScreen();
           shakeTime = now + 200;
           damageFlash = 0.8;
           playVortexDevourSe();
