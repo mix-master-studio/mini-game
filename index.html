@@ -75,97 +75,17 @@
     justify-content: center;
   }
 
-  #rule-btn {
-    position: fixed;
-    top: 14px;
-    right: 14px;
-    z-index: 45;
-    background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
-    color: #fff;
-    border: 1.5px solid #d8b4fe;
-    border-bottom: 3px solid #581c87;
-    border-radius: 20px;
-    padding: 7px 14px;
-    font-size: 13px;
-    font-weight: 900;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
-  }
-  #rule-btn:active {
-    transform: translateY(2px);
-    border-bottom-width: 1.5px;
-  }
-
-  #title-header {
-    position: fixed;
-    top: 26%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  #title-emblem {
-    font-size: 34px;
-    margin-bottom: 6px;
-    filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.7));
-    animation: floatEmblem 2.4s ease-in-out infinite;
-  }
-
-  @keyframes floatEmblem {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-
-  #game-title {
-    margin: 0;
-    font-size: clamp(23px, 6.2vw, 34px);
-    font-weight: 900;
-    color: #fff;
-    letter-spacing: 0.04em;
-    text-shadow:
-      0 0 18px rgba(56, 189, 248, 0.75),
-      0 3px 0 #312e81,
-      0 6px 16px rgba(0, 0, 0, 0.85);
-  }
-
-  /* タイトル画面の真ん中に配置 */
-  #tap-to-start {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(20px, 5vw, 26px);
-    font-weight: 900;
-    color: #fef08a;
-    letter-spacing: 0.08em;
-    padding: 12px 30px;
-    border-radius: 999px;
-    background: rgba(17, 15, 28, 0.78);
-    border: 2px solid rgba(254, 240, 138, 0.65);
-    box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
-    text-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
-    animation: pulseStart 1.5s ease-in-out infinite;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
-  @keyframes pulseStart {
-    0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    50% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.05); }
-  }
-
-  /* スタート画面の音量コントロールパネル */
+  /* スタート画面の音量コントロールパネル（一番上に配置） */
   #sound-panel {
     position: fixed;
-    top: 63%;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 45;
     display: flex;
     align-items: center;
     gap: 10px;
+    max-width: calc(100vw - 24px);
     background: linear-gradient(135deg, rgba(20, 18, 34, 0.92) 0%, rgba(33, 28, 52, 0.9) 100%);
     border: 1.5px solid #6d598a;
     border-radius: 24px;
@@ -207,6 +127,87 @@
     font-weight: 800;
     min-width: 36px;
     text-align: right;
+  }
+
+  #rule-btn {
+    position: fixed;
+    top: 64px;
+    right: 14px;
+    z-index: 45;
+    background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+    color: #fff;
+    border: 1.5px solid #d8b4fe;
+    border-bottom: 3px solid #581c87;
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+  }
+  #rule-btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 1.5px;
+  }
+
+  #title-header {
+    position: fixed;
+    top: 28%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  #title-emblem {
+    font-size: 34px;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.7));
+    animation: floatEmblem 2.4s ease-in-out infinite;
+  }
+
+  @keyframes floatEmblem {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  #game-title {
+    margin: 0;
+    font-size: clamp(23px, 6.2vw, 34px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.04em;
+    text-shadow:
+      0 0 18px rgba(56, 189, 248, 0.75),
+      0 3px 0 #312e81,
+      0 6px 16px rgba(0, 0, 0, 0.85);
+  }
+
+  /* タイトル画面の真ん中に配置 */
+  #tap-to-start {
+    position: fixed;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(20px, 5vw, 26px);
+    font-weight: 900;
+    color: #fef08a;
+    letter-spacing: 0.08em;
+    padding: 12px 30px;
+    border-radius: 999px;
+    background: rgba(17, 15, 28, 0.78);
+    border: 2px solid rgba(254, 240, 138, 0.65);
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
+    text-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    animation: pulseStart 1.5s ease-in-out infinite;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  @keyframes pulseStart {
+    0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.05); }
   }
 
   /* ルール説明モーダル */
@@ -379,19 +380,19 @@
 
   <!-- タイトル画面 -->
   <div id="title-screen">
+    <!-- 音量切替・音量調整（スタート画面の一番上） -->
+    <div id="sound-panel">
+      <button id="sound-btn">🔊 ON</button>
+      <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="音量調整">
+      <span id="volume-val">70%</span>
+    </div>
+
     <button id="rule-btn">📖 ルール説明</button>
     <div id="title-header">
       <div id="title-emblem">🔮🐖🌀</div>
       <h1 id="game-title">転移魔方陣と絵文字</h1>
     </div>
     <div id="tap-to-start">Tap to Start</div>
-
-    <!-- 音量切替・音量調整（スタート画面） -->
-    <div id="sound-panel">
-      <button id="sound-btn">🔊 ON</button>
-      <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="音量調整">
-      <span id="volume-val">70%</span>
-    </div>
   </div>
 
   <!-- ルール説明モーダル -->
@@ -399,7 +400,7 @@
     <div id="rule-card">
       <h3>📖 ルール説明</h3>
       <ul class="rule-list">
-        <li>🐖 <strong>操作方法：</strong><br>画面をタッチ・ドラッグした場所へぶたさんが移動します。</li>
+        <li>🐖 <strong>操作方法：</strong><br>画面をドラッグすると、動かした方向に合わせてぶたさんが移動します。（指を離すと止まります）</li>
         <li>🥕🍎🍖 <strong>食べ物をキャッチ：</strong><br>下や斜め下から飛んでくる食べ物を、上の魔方陣に吸い込まれる前にキャッチ！<br>🥕 +1pt ／ 🍎 +2pt ／ 🍖 +3pt<br>※食べ物を魔方陣に吸い込まれると <strong>HP -100</strong>！</li>
         <li>⏰ <strong>タイム延長：</strong><br>時計をキャッチすると制限時間が <strong>+5.0秒</strong> 増えます。</li>
         <li class="rule-danger">🦇👻🐢 <strong>モンスターに注意：</strong><br>ぶつかると <strong>HP -100</strong> のダメージ！</li>
@@ -462,6 +463,7 @@
         ) {
           isParsingEmoji = true;
           applyTwemoji(m.target);
+          observer.takeRecords();
           isParsingEmoji = false;
         }
       });
@@ -714,6 +716,12 @@
   let H = window.innerHeight;
 
   const BOTTOM_AD_MARGIN = 86;
+  const maxPlayableY = () => H - BOTTOM_AD_MARGIN - 20;
+
+  let px = W / 2;
+  let py = Math.min(maxPlayableY(), H * 0.68);
+  let tx = px;
+  let ty = py;
 
   function bakeDungeonBackground() {
     bgCanvas.width = W;
@@ -803,6 +811,10 @@
     H = window.innerHeight;
     canvas.width = W;
     canvas.height = H;
+    px = Math.max(20, Math.min(W - 20, px));
+    py = Math.max(30, Math.min(maxPlayableY(), py));
+    tx = Math.max(20, Math.min(W - 20, tx));
+    ty = Math.max(30, Math.min(maxPlayableY(), ty));
     bakeDungeonBackground();
   }
   resizeCanvas();
@@ -812,18 +824,16 @@
   let gameState = "title"; // "title" | "playing" | "over"
   let score = 0;
   let timeLeft = 15.0;
+  let elapsedTime = 0; // 時間経過による加速用（⏰を取っても減らない）
   let hp = 1000;
   let inv = 0;
   let shakeTime = 0;
   let damageFlash = 0;
 
-  const maxPlayableY = () => H - BOTTOM_AD_MARGIN - 20;
-
-  let px = W / 2;
-  let py = Math.min(maxPlayableY(), H * 0.68);
-  let tx = px;
-  let ty = py;
   let isPointerDown = false;
+  let activePointerId = null;
+  let lastDragX = 0;
+  let lastDragY = 0;
   let facingRight = false;
 
   let items = [];
@@ -864,20 +874,50 @@
     return "carrot";
   }
 
-  function updateTarget(e) {
-    if (gameState !== "playing") return;
-    initAudio();
-    tx = Math.max(20, Math.min(W - 20, e.clientX));
-    ty = Math.max(30, Math.min(maxPlayableY(), e.clientY));
-    isPointerDown = true;
-    if (tx > px + 2) facingRight = true;
-    else if (tx < px - 2) facingRight = false;
+  // --- ドラッグ操作専用コントロール ---
+  function resetDragState() {
+    isPointerDown = false;
+    activePointerId = null;
+    tx = px;
+    ty = py;
   }
 
-  canvas.addEventListener("pointerdown", (e) => updateTarget(e));
-  window.addEventListener("pointermove", (e) => { if (isPointerDown) updateTarget(e); });
-  window.addEventListener("pointerup", () => { isPointerDown = false; });
-  window.addEventListener("pointercancel", () => { isPointerDown = false; });
+  canvas.addEventListener("pointerdown", (e) => {
+    if (gameState !== "playing") return;
+    initAudio();
+    if (activePointerId === null) {
+      activePointerId = e.pointerId;
+      isPointerDown = true;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      tx = px;
+      ty = py;
+    }
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (gameState !== "playing" || !isPointerDown || e.pointerId !== activePointerId) return;
+    const dx = e.clientX - lastDragX;
+    const dy = e.clientY - lastDragY;
+    lastDragX = e.clientX;
+    lastDragY = e.clientY;
+
+    tx = Math.max(20, Math.min(W - 20, tx + dx));
+    ty = Math.max(30, Math.min(maxPlayableY(), ty + dy));
+
+    if (dx > 0.5) facingRight = true;
+    else if (dx < -0.5) facingRight = false;
+  });
+
+  window.addEventListener("pointerup", (e) => {
+    if (e.pointerId === activePointerId) resetDragState();
+  });
+
+  window.addEventListener("pointercancel", (e) => {
+    if (e.pointerId === activePointerId) resetDragState();
+  });
+
+  window.addEventListener("blur", resetDragState);
 
   // タイトル画面・ルールボタン操作
   ruleBtn.addEventListener("click", (e) => {
@@ -921,9 +961,7 @@
     popups = [];
     px = W / 2;
     py = Math.min(maxPlayableY(), H * 0.72);
-    tx = px;
-    ty = py;
-    isPointerDown = false;
+    resetDragState();
     facingRight = false;
     over.style.display = "none";
     hud.style.display = "none";
@@ -932,7 +970,7 @@
 
   function showGameOver(titleText, causeText) {
     gameState = "over";
-    isPointerDown = false;
+    resetDragState();
     stopBgm();
     playOverSe();
     overTitle.innerHTML = titleText;
@@ -946,6 +984,7 @@
   function startGame() {
     score = 0;
     timeLeft = 15.0;
+    elapsedTime = 0;
     hp = 1000;
     gameState = "playing";
     inv = 0;
@@ -953,9 +992,7 @@
     damageFlash = 0;
     px = W / 2;
     py = Math.min(maxPlayableY(), H * 0.65);
-    tx = px;
-    ty = py;
-    isPointerDown = false;
+    resetDragState();
     facingRight = false;
 
     items = [];
@@ -1111,6 +1148,7 @@
 
   // --- ゲームロジック更新 ---
   function updateGameplay(dt, now, cx, cy) {
+    elapsedTime += dt;
     timeLeft = Math.max(0, timeLeft - dt);
     tmEl.textContent = timeLeft.toFixed(1);
 
@@ -1119,14 +1157,17 @@
       return;
     }
 
-    // プレイヤー移動
+    // プレイヤー移動（ドラッグ追従）
     const pdx = tx - px;
     const pdy = ty - py;
     const pDist = Math.hypot(pdx, pdy);
-    if (pDist > 4) {
-      const pSpeed = Math.min(pDist * 14, 380) * dt;
-      px += (pdx / pDist) * pSpeed;
-      py += (pdy / pDist) * pSpeed;
+    if (pDist > 0.5) {
+      const followRate = Math.min(1, dt * 25);
+      px += pdx * followRate;
+      py += pdy * followRate;
+    } else {
+      px = tx;
+      py = ty;
     }
     py = Math.min(maxPlayableY(), py);
 
@@ -1140,11 +1181,11 @@
       return;
     }
 
-    const elapsedTotal = Math.max(0, 15.0 - timeLeft);
-    const speedRamp = 1.0 + (elapsedTotal * 0.045);
+    // 時間経過に応じて吸い込み速度・出現ペースが徐々に速くなる
+    const speedRamp = 1.0 + (elapsedTime * 0.045);
 
     // スポーン（下・左右斜め下から出現）
-    const spawnInterval = Math.max(260, 850 - elapsedTotal * 20);
+    const spawnInterval = Math.max(260, 850 - elapsedTime * 20);
     if (now - tSpn > spawnInterval && items.length < 32) {
       tSpn = now;
       const type = pickRandomSpawnType();
@@ -1172,7 +1213,7 @@
       let vdy = cy - it.y;
       let vDist = Math.hypot(vdx, vdy);
 
-      let isGhost = (it.type === "ghost");
+      const isGhost = (it.type === "ghost");
       if (isGhost) {
         const gdx = px - it.x;
         const gdy = py - it.y;
@@ -1188,11 +1229,14 @@
       const perpY = normX;
       const wiggle = Math.sin(it.phase) * it.amp;
 
-      let baseSpeed = 110 * speedRamp;
+      // カメ（turtle）は時間が経過しても速くならない
+      let baseSpeed;
       if (it.type === "turtle") {
-        baseSpeed *= 0.20;
+        baseSpeed = 110 * 0.20;
       } else if (isGhost) {
-        baseSpeed *= 1.18;
+        baseSpeed = 110 * speedRamp * 1.18;
+      } else {
+        baseSpeed = 110 * speedRamp;
       }
 
       it.x += (normX * baseSpeed + (isGhost ? 0 : perpX * wiggle)) * dt;
