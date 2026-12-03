@@ -47,7 +47,7 @@
     background: linear-gradient(135deg, rgba(16, 15, 26, 0.94) 0%, rgba(30, 26, 46, 0.92) 100%);
     border: 2px solid #6d598a;
     color: #fff;
-    padding: 6px 16px;
+    padding: 6px 18px;
     border-radius: 28px;
     font-weight: 900;
     font-size: 13.5px;
@@ -56,36 +56,18 @@
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     display: none;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
   #sc-box { color: #f1c40f; }
   #tm-box { color: #38bdf8; }
   #hp-box { color: #2ecc71; }
 
-  #sound-btn {
-    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-    color: #fff;
-    border: 1px solid #7dd3fc;
-    border-bottom: 2.5px solid #0369a1;
-    border-radius: 14px;
-    padding: 4px 10px;
-    font-size: 11.5px;
-    font-weight: 900;
-    cursor: pointer;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
-  }
-  #sound-btn.off {
-    background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
-    border-color: #cbd5e1;
-    border-bottom: 2.5px solid #475569;
-  }
-
   /* タイトル画面 */
   #title-screen {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at 50% 44%, rgba(28, 22, 48, 0.45) 0%, rgba(8, 7, 14, 0.85) 75%);
+    background: radial-gradient(circle at 50% 20%, rgba(38, 28, 66, 0.4) 0%, rgba(8, 7, 14, 0.86) 75%);
     z-index: 40;
     cursor: pointer;
     display: flex;
@@ -116,7 +98,7 @@
 
   #title-header {
     position: fixed;
-    top: 22%;
+    top: 26%;
     left: 50%;
     transform: translateX(-50%);
     width: 90%;
@@ -125,8 +107,8 @@
   }
 
   #title-emblem {
-    font-size: 40px;
-    margin-bottom: 8px;
+    font-size: 34px;
+    margin-bottom: 6px;
     filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.7));
     animation: floatEmblem 2.4s ease-in-out infinite;
   }
@@ -138,7 +120,7 @@
 
   #game-title {
     margin: 0;
-    font-size: clamp(24px, 6.5vw, 36px);
+    font-size: clamp(23px, 6.2vw, 34px);
     font-weight: 900;
     color: #fff;
     letter-spacing: 0.04em;
@@ -160,7 +142,7 @@
     letter-spacing: 0.08em;
     padding: 12px 30px;
     border-radius: 999px;
-    background: rgba(17, 15, 28, 0.75);
+    background: rgba(17, 15, 28, 0.78);
     border: 2px solid rgba(254, 240, 138, 0.65);
     box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
     text-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
@@ -172,6 +154,59 @@
   @keyframes pulseStart {
     0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     50% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.05); }
+  }
+
+  /* スタート画面の音量コントロールパネル */
+  #sound-panel {
+    position: fixed;
+    top: 63%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, rgba(20, 18, 34, 0.92) 0%, rgba(33, 28, 52, 0.9) 100%);
+    border: 1.5px solid #6d598a;
+    border-radius: 24px;
+    padding: 8px 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    cursor: default;
+  }
+
+  #sound-btn {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff;
+    border: 1px solid #7dd3fc;
+    border-bottom: 2.5px solid #0369a1;
+    border-radius: 14px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    white-space: nowrap;
+  }
+  #sound-btn.off {
+    background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+    border-color: #cbd5e1;
+    border-bottom: 2.5px solid #475569;
+  }
+
+  #volume-slider {
+    width: 110px;
+    height: 6px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  #volume-val {
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    min-width: 36px;
+    text-align: right;
   }
 
   /* ルール説明モーダル */
@@ -338,7 +373,6 @@
     <span id="sc-box">⭐ <span id="sc">0</span> pt</span>
     <span id="tm-box">⏰ <span id="tm">15.0</span>s</span>
     <span id="hp-box">❤️ <span id="hp-t">1000</span></span>
-    <button id="sound-btn">🔊 ON</button>
   </div>
 
   <canvas id="gameCanvas"></canvas>
@@ -351,6 +385,13 @@
       <h1 id="game-title">転移魔方陣と絵文字</h1>
     </div>
     <div id="tap-to-start">Tap to Start</div>
+
+    <!-- 音量切替・音量調整（スタート画面） -->
+    <div id="sound-panel">
+      <button id="sound-btn">🔊 ON</button>
+      <input type="range" id="volume-slider" min="0" max="100" value="70" aria-label="音量調整">
+      <span id="volume-val">70%</span>
+    </div>
   </div>
 
   <!-- ルール説明モーダル -->
@@ -359,10 +400,10 @@
       <h3>📖 ルール説明</h3>
       <ul class="rule-list">
         <li>🐖 <strong>操作方法：</strong><br>画面をタッチ・ドラッグした場所へぶたさんが移動します。</li>
-        <li>🥕🍎🍖 <strong>食べ物をキャッチ：</strong><br>魔法陣に吸い込まれる前にキャッチ！<br>🥕 +1pt ／ 🍎 +2pt ／ 🍖 +3pt<br>※食べ物を魔法陣に吸い込まれると <strong>HP -100</strong>！</li>
+        <li>🥕🍎🍖 <strong>食べ物をキャッチ：</strong><br>下や斜め下から飛んでくる食べ物を、上の魔方陣に吸い込まれる前にキャッチ！<br>🥕 +1pt ／ 🍎 +2pt ／ 🍖 +3pt<br>※食べ物を魔方陣に吸い込まれると <strong>HP -100</strong>！</li>
         <li>⏰ <strong>タイム延長：</strong><br>時計をキャッチすると制限時間が <strong>+5.0秒</strong> 増えます。</li>
         <li class="rule-danger">🦇👻🐢 <strong>モンスターに注意：</strong><br>ぶつかると <strong>HP -100</strong> のダメージ！</li>
-        <li class="rule-danger">🌀 <strong>転移魔方陣に注意：</strong><br>中央の魔方陣に触れると <strong>即ゲームオーバー</strong>！</li>
+        <li class="rule-danger">🌀 <strong>転移魔方陣に注意：</strong><br>上部の魔方陣に触れると <strong>即ゲームオーバー</strong>！</li>
       </ul>
       <button id="rule-close-btn">✖ とじる</button>
     </div>
@@ -430,13 +471,19 @@
 
   window.addEventListener("DOMContentLoaded", initEmojiObserver);
 
-  // --- ② Web Audio API 本格シンセBGM & SE ---
+  // --- ② Web Audio API 本格シンセBGM & SE（音量調整対応） ---
   let audioCtx = null;
+  let masterGain = null;
   let soundOn = true;
+  let masterVolume = 0.7;
   let bgmInterval = null;
   let bgmStep = 0;
   let noiseBuffer = null;
+
+  const soundPanel = document.getElementById("sound-panel");
   const soundBtn = document.getElementById("sound-btn");
+  const volumeSlider = document.getElementById("volume-slider");
+  const volumeVal = document.getElementById("volume-val");
 
   const bgmLeadNotes = [
     261.63, 329.63, 392.00, 329.63, 440.00, 392.00, 329.63, 261.63,
@@ -447,11 +494,23 @@
     130.81, 130.81, 174.61, 130.81, 123.47, 123.47, 164.81, 123.47
   ];
 
+  function updateMasterGain() {
+    if (masterGain && audioCtx) {
+      const target = soundOn ? masterVolume : 0;
+      masterGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.015);
+    }
+  }
+
   function initAudio() {
     try {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = soundOn ? masterVolume : 0;
+          masterGain.connect(audioCtx.destination);
+        }
       }
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume();
@@ -462,6 +521,7 @@
         const data = noiseBuffer.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       }
+      updateMasterGain();
       if (soundOn && !bgmInterval && gameState === "playing") {
         startBgm();
       }
@@ -469,7 +529,7 @@
   }
 
   function playTone(freq, type, duration, vol, delay = 0) {
-    if (!soundOn || !audioCtx || !freq) return;
+    if (!soundOn || !audioCtx || !masterGain || !freq) return;
     try {
       const t = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
@@ -479,14 +539,14 @@
       gain.gain.setValueAtTime(vol, t);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       osc.start(t);
       osc.stop(t + duration);
     } catch (e) {}
   }
 
   function playKick() {
-    if (!soundOn || !audioCtx) return;
+    if (!soundOn || !audioCtx || !masterGain) return;
     try {
       const t = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -497,14 +557,14 @@
       gain.gain.setValueAtTime(0.13, t);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       osc.start(t);
       osc.stop(t + 0.09);
     } catch (e) {}
   }
 
   function playHat() {
-    if (!soundOn || !audioCtx || !noiseBuffer) return;
+    if (!soundOn || !audioCtx || !masterGain || !noiseBuffer) return;
     try {
       const t = audioCtx.currentTime;
       const src = audioCtx.createBufferSource();
@@ -517,7 +577,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       src.start(t);
       src.stop(t + 0.03);
     } catch (e) {}
@@ -579,17 +639,50 @@
     notes.forEach((f, idx) => playTone(f, "sawtooth", 0.35, 0.1, idx * 0.13));
   }
 
-  soundBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    soundOn = !soundOn;
+  function refreshSoundUI() {
     soundBtn.textContent = soundOn ? "🔊 ON" : "🔇 OFF";
     applyTwemoji(soundBtn);
     soundBtn.classList.toggle("off", !soundOn);
+    volumeSlider.value = Math.round(masterVolume * 100);
+    volumeVal.textContent = `${Math.round(masterVolume * 100)}%`;
+  }
+
+  // パネル操作がタイトル画面の「Tap to Start」を発火させないよう伝播を止める
+  ["click", "pointerdown", "pointerup", "touchstart"].forEach(ev => {
+    soundPanel.addEventListener(ev, (e) => e.stopPropagation());
+  });
+
+  soundBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    soundOn = !soundOn;
+    if (soundOn && masterVolume === 0) {
+      masterVolume = 0.5;
+    }
+    initAudio();
+    updateMasterGain();
+    refreshSoundUI();
     if (soundOn) {
-      initAudio();
-      if (gameState === "playing") startBgm();
+      playTone(784.00, "sine", 0.09, 0.08);
     } else {
       stopBgm();
+    }
+  });
+
+  volumeSlider.addEventListener("input", (e) => {
+    e.stopPropagation();
+    const val = Number(volumeSlider.value);
+    masterVolume = val / 100;
+    soundOn = val > 0;
+    initAudio();
+    updateMasterGain();
+    refreshSoundUI();
+  });
+
+  volumeSlider.addEventListener("change", (e) => {
+    e.stopPropagation();
+    if (soundOn) {
+      initAudio();
+      playTone(784.00, "sine", 0.09, 0.08);
     }
   });
 
@@ -740,9 +833,10 @@
   let lastTime = 0;
   let magicAngle = 0;
 
+  // 🔮 転移魔法陣を画面の上部に設置（HUDの下に収まる位置）
   const getVortexCenter = () => ({
     x: W / 2,
-    y: (H - BOTTOM_AD_MARGIN) * 0.44
+    y: Math.max(105, (H - BOTTOM_AD_MARGIN) * 0.17)
   });
 
   // 縮小サイズに合わせた当たり判定
@@ -826,7 +920,7 @@
     particles = [];
     popups = [];
     px = W / 2;
-    py = Math.min(maxPlayableY(), H * 0.68);
+    py = Math.min(maxPlayableY(), H * 0.72);
     tx = px;
     ty = py;
     isPointerDown = false;
@@ -858,7 +952,7 @@
     shakeTime = 0;
     damageFlash = 0;
     px = W / 2;
-    py = Math.min(maxPlayableY(), H * 0.68);
+    py = Math.min(maxPlayableY(), H * 0.65);
     tx = px;
     ty = py;
     isPointerDown = false;
@@ -922,7 +1016,7 @@
     ctx.restore();
   }
 
-  // --- ⑤ 転移魔法陣（さらに少しコンパクトに） ---
+  // --- ⑤ 転移魔法陣 ---
   function drawMagicTeleportCircle(cx, cy, r, angle) {
     ctx.save();
     ctx.translate(cx, cy);
@@ -984,6 +1078,37 @@
     ctx.restore();
   }
 
+  // --- 下・左右斜め下からのスポーン座標計算 ---
+  function getLowerSpawnPosition(cx, cy, isEnemy) {
+    const bottomY = H - BOTTOM_AD_MARGIN + 8;
+    const sideMinY = cy + (bottomY - cy) * 0.52;
+
+    let sx = W / 2;
+    let sy = bottomY;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const r = Math.random();
+      if (r < 0.54) {
+        // 画面の下から
+        sx = 20 + Math.random() * Math.max(40, W - 40);
+        sy = bottomY;
+      } else if (r < 0.77) {
+        // 左の斜め下から
+        sx = -18;
+        sy = sideMinY + Math.random() * Math.max(20, bottomY - sideMinY);
+      } else {
+        // 右の斜め下から
+        sx = W + 18;
+        sy = sideMinY + Math.random() * Math.max(20, bottomY - sideMinY);
+      }
+
+      if (!isEnemy || Math.hypot(sx - px, sy - py) >= 90) {
+        break;
+      }
+    }
+    return { sx, sy };
+  }
+
   // --- ゲームロジック更新 ---
   function updateGameplay(dt, now, cx, cy) {
     timeLeft = Math.max(0, timeLeft - dt);
@@ -1018,16 +1143,13 @@
     const elapsedTotal = Math.max(0, 15.0 - timeLeft);
     const speedRamp = 1.0 + (elapsedTotal * 0.045);
 
-    // スポーン
+    // スポーン（下・左右斜め下から出現）
     const spawnInterval = Math.max(260, 850 - elapsedTotal * 20);
     if (now - tSpn > spawnInterval && items.length < 32) {
       tSpn = now;
       const type = pickRandomSpawnType();
-
-      const spawnAngle = Math.random() * Math.PI * 2;
-      const spawnDist = Math.hypot(W, H) * 0.58;
-      const sx = cx + Math.cos(spawnAngle) * spawnDist;
-      const sy = cy + Math.sin(spawnAngle) * spawnDist;
+      const isEnemy = Boolean(emojiImages[type].isEnemy);
+      const { sx, sy } = getLowerSpawnPosition(cx, cy, isEnemy);
 
       items.push({
         type: type,
@@ -1135,7 +1257,7 @@
           damageFlash = 0.8;
           playVortexDevourSe();
           spawnItemParticles(cx, cy, "#8b5cf6");
-          addPopup("逃した! -100", cx, cy - 30, "#c084fc", 1.1);
+          addPopup("逃した! -100", cx, cy + 34, "#c084fc", 1.1);
 
           if (hp <= 0) {
             items.splice(i, 1);
@@ -1172,19 +1294,25 @@
     // 1. 背景描画
     ctx.drawImage(bgCanvas, 0, 0);
 
-    // 2. 転移魔法陣（縮小サイズ）
+    // 2. 画面上部の転移魔法陣
     magicAngle += dt * 1.8;
     const pulseRadius = 32 + Math.sin(now / 140) * 2;
     drawMagicTeleportCircle(cx, cy, pulseRadius, magicAngle);
     drawEmoji("cyclone", cx, cy, 22, false, -magicAngle * 1.2, 0.75);
 
-    // 3. アイテム・敵（全体的に縮小）
+    // 広告保護ゾーンより上だけアイテム・プレイヤー等を描画
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H - BOTTOM_AD_MARGIN);
+    ctx.clip();
+
+    // 3. アイテム・敵
     for (const it of items) {
       const size = it.type === "turtle" ? 33 : (it.type === "bat" ? 31 : (it.type === "ghost" ? 33 : 29));
       drawEmoji(it.type, it.x, it.y, size, false, it.spin);
     }
 
-    // 4. プレイヤー（🐖 縮小サイズ）
+    // 4. プレイヤー（🐖）
     const pigAlpha = (gameState === "playing" && now < inv && Math.floor(now / 70) % 2 === 0) ? 0.35 : 1.0;
     const pigBob = Math.sin(now / 120) * 2;
     drawEmoji("pig", px, py, 40, facingRight, pigBob * 0.04, pigAlpha);
@@ -1226,6 +1354,8 @@
       ctx.fillText(pop.text, pop.x, pop.y);
       ctx.restore();
     }
+
+    ctx.restore();
 
     // 7. 画面赤フラッシュ
     if (damageFlash > 0) {
