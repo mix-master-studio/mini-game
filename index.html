@@ -173,31 +173,40 @@
     border-bottom-width: 1.5px;
   }
 
+  /* タイトル中央コンテンツ（重なり防止用フレックスレイアウト） */
+  #title-content {
+    width: 100%;
+    height: 100%;
+    padding: 62px 12px 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2.3vh, 22px);
+    pointer-events: none;
+  }
+
   #title-header {
-    position: fixed;
-    top: 17%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 92%;
+    width: 94%;
     text-align: center;
     pointer-events: none;
   }
 
   #title-emblem {
-    font-size: 34px;
-    margin-bottom: 6px;
+    font-size: clamp(26px, 6.5vw, 34px);
+    margin-bottom: 4px;
     filter: drop-shadow(0 0 14px rgba(192, 132, 252, 0.7));
     animation: floatEmblem 2.4s ease-in-out infinite;
   }
 
   @keyframes floatEmblem {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+    50% { transform: translateY(-5px); }
   }
 
   #game-title {
     margin: 0;
-    font-size: clamp(23px, 6.2vw, 34px);
+    font-size: clamp(22px, 6vw, 34px);
     font-weight: 900;
     color: #fff;
     letter-spacing: 0.04em;
@@ -209,13 +218,13 @@
 
   #title-best {
     display: inline-block;
-    margin-top: 16px;
-    padding: 10px 24px;
+    margin-top: 10px;
+    padding: 7px 20px;
     border-radius: 999px;
     background: linear-gradient(135deg, rgba(30, 25, 50, 0.94) 0%, rgba(56, 39, 86, 0.92) 100%);
-    border: 2.5px solid rgba(250, 204, 21, 0.85);
+    border: 2px solid rgba(250, 204, 21, 0.85);
     color: #fde047;
-    font-size: clamp(19px, 5.2vw, 27px);
+    font-size: clamp(16px, 4.5vw, 23px);
     font-weight: 900;
     white-space: nowrap;
     max-width: 92vw;
@@ -223,19 +232,110 @@
     box-shadow: 0 6px 22px rgba(250, 204, 21, 0.25), 0 6px 18px rgba(0, 0, 0, 0.6);
   }
 
-  /* タイトル画面の真ん中に配置 */
+  /* モンスター選択パネル */
+  #monster-select-wrap {
+    width: min(94vw, 420px);
+    background: linear-gradient(155deg, rgba(24, 20, 42, 0.92) 0%, rgba(16, 14, 28, 0.94) 100%);
+    border: 1.5px solid rgba(139, 92, 246, 0.65);
+    border-radius: 20px;
+    padding: 10px 10px 12px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    pointer-events: auto;
+    cursor: default;
+  }
+
+  #monster-select-title {
+    text-align: center;
+    font-size: clamp(11.5px, 3vw, 13px);
+    font-weight: 900;
+    color: #e9d5ff;
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+
+  #monster-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(6px, 1.8vw, 9px);
+  }
+
+  .monster-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px 7px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    color: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .monster-card:active {
+    transform: scale(0.96);
+  }
+
+  .monster-card.selected {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.22) 0%, rgba(124, 58, 237, 0.28) 100%);
+    border-color: #fde047;
+    box-shadow: 0 0 14px rgba(253, 224, 71, 0.35), inset 0 0 8px rgba(253, 224, 71, 0.16);
+    transform: translateY(-2px);
+  }
+
+  .monster-tag {
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+  }
+
+  .monster-tag.fixed {
+    background: rgba(250, 204, 21, 0.2);
+    color: #fde047;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+  }
+
+  .monster-tag.random {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+
+  .monster-icon {
+    font-size: clamp(25px, 6.8vw, 32px);
+    line-height: 1.1;
+    margin: 2px 0;
+  }
+
+  .monster-name {
+    font-size: clamp(10px, 2.6vw, 11.5px);
+    font-weight: 800;
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+
+  .monster-hp {
+    font-size: clamp(10px, 2.6vw, 11.5px);
+    font-weight: 900;
+    color: #4ade80;
+    white-space: nowrap;
+  }
+
+  /* タップしてスタート */
   #tap-to-start {
-    position: fixed;
-    top: 57%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(20px, 5vw, 26px);
+    font-size: clamp(18px, 4.8vw, 24px);
     font-weight: 900;
     color: #fef08a;
     letter-spacing: 0.08em;
-    padding: 12px 30px;
+    padding: 11px 28px;
     border-radius: 999px;
-    background: rgba(17, 15, 28, 0.78);
+    background: rgba(17, 15, 28, 0.82);
     border: 2px solid rgba(254, 240, 138, 0.65);
     box-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
     text-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
@@ -245,8 +345,8 @@
   }
 
   @keyframes pulseStart {
-    0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    50% { opacity: 0.65; transform: translate(-50%, -50%) scale(1.05); }
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.65; transform: scale(1.05); }
   }
 
   /* ルール説明モーダル */
@@ -442,12 +542,21 @@
       <button id="rule-btn">📖 ルール説明</button>
     </div>
 
-    <div id="title-header">
-      <div id="title-emblem">🔮🐖🌀</div>
-      <h1 id="game-title">転移魔方陣と絵文字</h1>
-      <div id="title-best">🏆 最高スコア: <span id="title-hi-sc">0</span> pt</div>
+    <div id="title-content">
+      <div id="title-header">
+        <div id="title-emblem">🔮🐥🌀</div>
+        <h1 id="game-title">転移魔方陣と絵文字</h1>
+        <div id="title-best">🏆 最高スコア: <span id="title-hi-sc">0</span> pt</div>
+      </div>
+
+      <!-- 操作モンスター選択（🐥固定＋ランダム3種類） -->
+      <div id="monster-select-wrap">
+        <div id="monster-select-title">✨ 操作するモンスターをえらぼう ✨</div>
+        <div id="monster-grid"></div>
+      </div>
+
+      <div id="tap-to-start">Tap to Start</div>
     </div>
-    <div id="tap-to-start">Tap to Start</div>
   </div>
 
   <!-- ルール説明モーダル -->
@@ -455,10 +564,10 @@
     <div id="rule-card">
       <h3>📖 ルール説明</h3>
       <ul class="rule-list">
-        <li>🐖 <strong>操作方法：</strong><br>画面をドラッグすると、動かした方向に合わせてぶたさんが移動します。（指を離すと止まります）</li>
+        <li>🐥 <strong>操作方法：</strong><br>画面をドラッグすると、動かした方向に合わせて選択したモンスターが移動します。（指を離すと止まります）</li>
         <li>🥕🍎🍖 <strong>食べ物をキャッチ：</strong><br>下や斜め下から飛んでくる食べ物を、上の魔方陣に吸い込まれる前にキャッチ！<br>🥕 +1pt ／ 🍎 +2pt ／ 🍖 +3pt<br>※食べ物を魔方陣に吸い込まれると <strong>HP -100</strong>！</li>
         <li>⏰ <strong>タイム延長：</strong><br>時計をキャッチすると制限時間が <strong>+5.0秒</strong> 増えます。</li>
-        <li class="rule-danger">🦇👻🐢 <strong>モンスターに注意：</strong><br>ぶつかると <strong>HP -100</strong> のダメージ！</li>
+        <li class="rule-danger">🦇👻🐢🐌 <strong>モンスターに注意：</strong><br>ぶつかると <strong>HP -100</strong> のダメージ！<br>※🐌は左右からゆっくり通りすぎ、魔方陣に吸い込まれません。</li>
         <li class="rule-danger">🌀 <strong>転移魔方陣に注意：</strong><br>上部の魔方陣に触れると <strong>即ゲームオーバー</strong>！</li>
       </ul>
       <button id="rule-close-btn">✖ とじる</button>
@@ -478,10 +587,34 @@
   </div>
 
 <script>
-  // --- ① Twemoji プリローダー & 動的Observer ---
+  // --- ① Twemoji プリローダー & プレイヤーモンスター定義 ---
   const TWEMOJI_SVG_BASE = "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/";
+
+  const FIXED_PLAYER_MONSTER = {
+    key: "chick",
+    code: "1f425",
+    char: "🐥",
+    name: "ひよこ",
+    hp: 1000,
+    isFixed: true
+  };
+
+  const RANDOM_PLAYER_POOL = [
+    { key: "frog",    code: "1f438", char: "🐸", name: "カエル",     hp: 900  },
+    { key: "octopus", code: "1f419", char: "🐙", name: "タコ",       hp: 1100 },
+    { key: "fox",     code: "1f98a", char: "🦊", name: "キツネ",     hp: 1000 },
+    { key: "panda",   code: "1f43c", char: "🐼", name: "パンダ",     hp: 1200 },
+    { key: "lion",    code: "1f981", char: "🦁", name: "ライオン",   hp: 1300 },
+    { key: "penguin", code: "1f427", char: "🐧", name: "ペンギン",   hp: 900  },
+    { key: "unicorn", code: "1f984", char: "🦄", name: "ユニコーン", hp: 1200 },
+    { key: "dragon",  code: "1f409", char: "🐉", name: "ドラゴン",   hp: 1400 },
+    { key: "trex",    code: "1f996", char: "🦖", name: "ティラノ",   hp: 1300 },
+    { key: "owl",     code: "1f989", char: "🦉", name: "フクロウ",   hp: 800  },
+    { key: "crab",    code: "1f980", char: "🦀", name: "カニ",       hp: 1100 },
+    { key: "wolf",    code: "1f43a", char: "🐺", name: "オオカミ",   hp: 1000 }
+  ];
+
   const emojiImages = {
-    pig:     { code: "1f416", img: new Image(), char: "🐖" },
     cyclone: { code: "1f300", img: new Image(), char: "🌀" },
     meat:    { code: "1f356", img: new Image(), char: "🍖", score: 3 },
     apple:   { code: "1f34e", img: new Image(), char: "🍎", score: 2 },
@@ -489,8 +622,18 @@
     clock:   { code: "23f0",  img: new Image(), char: "⏰", time: 5 },
     bat:     { code: "1f987", img: new Image(), char: "🦇", isEnemy: true },
     ghost:   { code: "1f47b", img: new Image(), char: "👻", isEnemy: true },
-    turtle:  { code: "1f422", img: new Image(), char: "🐢", isEnemy: true }
+    turtle:  { code: "1f422", img: new Image(), char: "🐢", isEnemy: true },
+    snail:   { code: "1f40c", img: new Image(), char: "🐌", isEnemy: true }
   };
+
+  // プレイ可能な全モンスターもemojiImagesへ登録して事前ロード
+  [FIXED_PLAYER_MONSTER, ...RANDOM_PLAYER_POOL].forEach(m => {
+    emojiImages[m.key] = {
+      code: m.code,
+      img: new Image(),
+      char: m.char
+    };
+  });
 
   Object.keys(emojiImages).forEach(k => {
     const item = emojiImages[k];
@@ -647,7 +790,7 @@
     if (!soundOn) return;
     bgmStep = 0;
     bgmInterval = setInterval(() => {
-      if (!soundOn || gameState !== "playing" || !audioCtx) return;
+      if (!soundOn || gameState !== "playing" || !audioCtx || document.hidden) return;
       const step = bgmStep % 16;
       playTone(bgmLeadNotes[step], "triangle", 0.17, 0.045);
       playTone(bgmBassNotes[step], "sawtooth", 0.19, 0.03);
@@ -758,6 +901,9 @@
   const tmEl = document.getElementById("tm");
 
   const titleScreen = document.getElementById("title-screen");
+  const titleEmblem = document.getElementById("title-emblem");
+  const monsterSelectWrap = document.getElementById("monster-select-wrap");
+  const monsterGrid = document.getElementById("monster-grid");
   const ruleBtn = document.getElementById("rule-btn");
   const ruleModal = document.getElementById("rule-modal");
   const ruleCloseBtn = document.getElementById("rule-close-btn");
@@ -779,7 +925,7 @@
   const maxPlayableY = () => H - BOTTOM_AD_MARGIN - 20;
 
   let px = W / 2;
-  let py = Math.min(maxPlayableY(), H * 0.68);
+  let py = Math.min(maxPlayableY(), H * 0.72);
   let tx = px;
   let ty = py;
 
@@ -898,17 +1044,82 @@
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
 
-  // --- ④ ゲームステート & 最高スコア管理 ---
+  // --- ④ ゲームステート & モンスター選択 & 最高スコア管理 ---
   const HIGH_SCORE_KEY = "teleport_magic_emoji_high_score_v1";
   let gameState = "title"; // "title" | "playing" | "over"
   let score = 0;
   let highScore = 0;
   let timeLeft = 15.0;
   let elapsedTime = 0; // 時間経過による加速用（⏰を取っても減らない）
+  let maxHp = 1000;
   let hp = 1000;
   let inv = 0;
   let shakeTime = 0;
   let damageFlash = 0;
+
+  let monsterChoices = [];
+  let selectedMonster = FIXED_PLAYER_MONSTER;
+
+  function rollMonsterChoices() {
+    const pool = [...RANDOM_PLAYER_POOL];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    monsterChoices = [FIXED_PLAYER_MONSTER, ...pool.slice(0, 3)];
+    // 常に初期選択は🐥にする（または新しい候補に選択中のものがない場合🐥）
+    if (!monsterChoices.some(m => m.key === selectedMonster.key)) {
+      selectedMonster = FIXED_PLAYER_MONSTER;
+    }
+    renderMonsterSelector();
+  }
+
+  function updateTitleEmblem() {
+    titleEmblem.textContent = `🔮${selectedMonster.char}🌀`;
+    applyTwemoji(titleEmblem);
+  }
+
+  function renderMonsterSelector() {
+    monsterGrid.innerHTML = "";
+    monsterChoices.forEach((m) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "monster-card" + (selectedMonster.key === m.key ? " selected" : "");
+      card.setAttribute("aria-pressed", selectedMonster.key === m.key ? "true" : "false");
+
+      const tagClass = m.isFixed ? "fixed" : "random";
+      const tagLabel = m.isFixed ? "固定" : "ランダム";
+      card.innerHTML = `
+        <span class="monster-tag ${tagClass}">${tagLabel}</span>
+        <span class="monster-icon">${m.char}</span>
+        <span class="monster-name">${m.name}</span>
+        <span class="monster-hp">❤️ ${m.hp}</span>
+      `;
+
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectedMonster = m;
+        initAudio();
+        if (soundOn) playTone(660, "sine", 0.08, 0.07);
+        renderMonsterSelector();
+        updateTitleEmblem();
+      });
+
+      monsterGrid.appendChild(card);
+    });
+    applyTwemoji(monsterGrid);
+    updateTitleEmblem();
+  }
+
+  // モンスター選択枠内の操作でゲームが始まらないようにする
+  ["click", "pointerdown", "pointerup", "touchstart"].forEach(ev => {
+    monsterSelectWrap.addEventListener(ev, (e) => e.stopPropagation());
+  });
+
+  function updateHpColor() {
+    const ratio = maxHp > 0 ? (hp / maxHp) : 0;
+    hpBox.style.color = ratio > 0.5 ? "#2ecc71" : ratio > 0.2 ? "#f1c40f" : "#ff5252";
+  }
 
   function loadHighScore() {
     try {
@@ -935,6 +1146,7 @@
 
   loadHighScore();
   updateHighScoreUI();
+  rollMonsterChoices();
 
   let isPointerDown = false;
   let activePointerId = null;
@@ -961,13 +1173,14 @@
   const PLAYER_HIT_RADIUS = 28;
 
   const SPAWN_TABLE = [
-    { type: "carrot", weight: 26 },
-    { type: "apple",  weight: 22 },
+    { type: "carrot", weight: 25 },
+    { type: "apple",  weight: 21 },
     { type: "meat",   weight: 18 },
     { type: "clock",  weight: 14 },
-    { type: "bat",    weight: 8 },
-    { type: "ghost",  weight: 6 },
-    { type: "turtle", weight: 6 }
+    { type: "bat",    weight: 7 },
+    { type: "ghost",  weight: 5 },
+    { type: "turtle", weight: 5 },
+    { type: "snail",  weight: 5 }
   ];
   const TOTAL_WEIGHT = SPAWN_TABLE.reduce((acc, cur) => acc + cur.weight, 0);
 
@@ -982,6 +1195,7 @@
 
   function getItemSize(type) {
     if (type === "turtle" || type === "ghost") return 33;
+    if (type === "snail") return 32;
     if (type === "bat") return 31;
     return 29;
   }
@@ -1008,6 +1222,9 @@
       lastDragY = e.clientY;
       tx = px;
       ty = py;
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (err) {}
     }
   });
 
@@ -1034,6 +1251,14 @@
   });
 
   window.addEventListener("blur", resetDragState);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      resetDragState();
+    } else {
+      lastTime = 0;
+    }
+  });
 
   // タイトル画面・ルールボタン操作
   ruleBtn.addEventListener("click", (e) => {
@@ -1079,6 +1304,8 @@
     py = Math.min(maxPlayableY(), H * 0.72);
     resetDragState();
     facingRight = false;
+    selectedMonster = FIXED_PLAYER_MONSTER;
+    rollMonsterChoices();
     updateHighScoreUI();
     over.style.display = "none";
     hud.style.display = "none";
@@ -1107,7 +1334,8 @@
     score = 0;
     timeLeft = 15.0;
     elapsedTime = 0;
-    hp = 1000;
+    maxHp = selectedMonster.hp;
+    hp = maxHp;
     gameState = "playing";
     inv = 0;
     shakeTime = 0;
@@ -1126,8 +1354,8 @@
     scEl.textContent = "0";
     updateHighScoreUI();
     tmEl.textContent = "15.0";
-    hpT.textContent = 1000;
-    hpBox.style.color = "#2ecc71";
+    hpT.textContent = hp;
+    updateHpColor();
 
     titleScreen.style.display = "none";
     ruleModal.style.display = "none";
@@ -1277,7 +1505,29 @@
     return { sx, sy };
   }
 
-  // --- アイテム・食べ物・敵の重なり解消処理 ---
+  // --- 🐌（カタツムリ）用の横移動スポーン位置計算 ---
+  function getSnailSpawn(cx, cy) {
+    const dir = Math.random() < 0.5 ? 1 : -1; // 1: 左→右, -1: 右→左
+    const sx = dir === 1 ? -22 : W + 22;
+    const minY = 66;
+    const maxY = maxPlayableY() - 12;
+    let sy = minY + Math.random() * Math.max(40, maxY - minY);
+
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidateY = minY + Math.random() * Math.max(40, maxY - minY);
+      const farFromVortex = Math.abs(candidateY - cy) > VORTEX_RADIUS + 26;
+      const farFromPlayer = Math.hypot(sx - px, candidateY - py) >= 90;
+      if (farFromVortex && farFromPlayer) {
+        sy = candidateY;
+        break;
+      }
+    }
+
+    const speed = 40 + Math.random() * 14; // ゆっくり通りすぎる速度
+    return { sx, sy, vx: dir * speed };
+  }
+
+  // --- アイテム・食べ物・敵の重なり解消処理（🐌は独立して横移動するため除外） ---
   function separateItems(cx, cy) {
     const n = items.length;
     if (n < 2) return;
@@ -1289,10 +1539,12 @@
     for (let pass = 0; pass < passes; pass++) {
       for (let i = 0; i < n; i++) {
         const a = items[i];
+        if (a.type === "snail") continue;
         const rA = getItemRadius(a.type);
 
         for (let j = i + 1; j < n; j++) {
           const b = items[j];
+          if (b.type === "snail") continue;
           const rB = getItemRadius(b.type);
           const minDist = rA + rB + 4;
 
@@ -1370,32 +1622,55 @@
       return;
     }
 
-    // 時間経過に応じて吸い込み速度・出現ペースが徐々に速くなる
-    const speedRamp = 1.0 + (elapsedTime * 0.045);
+    // 時間経過に応じて吸い込み速度・出現ペースが徐々に速くなる（吸い込み速度をほんの少し弱めた調整）
+    const speedRamp = 1.0 + (elapsedTime * 0.033);
 
-    // スポーン（下・左右斜め下から出現）
+    // スポーン
     const spawnInterval = Math.max(260, 850 - elapsedTime * 20);
     if (now - tSpn > spawnInterval && items.length < 32) {
       tSpn = now;
       const type = pickRandomSpawnType();
-      const isEnemy = Boolean(emojiImages[type].isEnemy);
-      const { sx, sy } = getLowerSpawnPosition(cx, cy, type, isEnemy);
 
-      items.push({
-        type: type,
-        x: sx,
-        y: sy,
-        phase: Math.random() * Math.PI * 2,
-        freq: 2.2 + Math.random() * 2.5,
-        amp: 28 + Math.random() * 36,
-        spin: Math.random() * Math.PI * 2,
-        spinSpeed: (Math.random() > 0.5 ? 1 : -1) * (2.0 + Math.random() * 2.5)
-      });
+      if (type === "snail") {
+        const { sx, sy, vx } = getSnailSpawn(cx, cy);
+        items.push({
+          type: "snail",
+          x: sx,
+          y: sy,
+          vx: vx,
+          phase: 0,
+          freq: 0,
+          amp: 0,
+          spin: 0,
+          spinSpeed: 0
+        });
+      } else {
+        const isEnemy = Boolean(emojiImages[type].isEnemy);
+        const { sx, sy } = getLowerSpawnPosition(cx, cy, type, isEnemy);
+
+        items.push({
+          type: type,
+          x: sx,
+          y: sy,
+          phase: Math.random() * Math.PI * 2,
+          freq: 2.2 + Math.random() * 2.5,
+          amp: 28 + Math.random() * 36,
+          spin: Math.random() * Math.PI * 2,
+          spinSpeed: (Math.random() > 0.5 ? 1 : -1) * (2.0 + Math.random() * 2.5)
+        });
+      }
     }
 
     // 1. アイテム移動 & 吸い込み回転
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
+
+      // 🐌は魔方陣に吸い込まれず、画面を横切ってゆっくり通りすぎる
+      if (it.type === "snail") {
+        it.x += it.vx * dt;
+        continue;
+      }
+
       it.phase += dt * it.freq;
 
       let vdx = cx - it.x;
@@ -1421,11 +1696,11 @@
       // カメ（turtle）は時間が経過しても速くならない
       let baseSpeed;
       if (it.type === "turtle") {
-        baseSpeed = 110 * 0.20;
+        baseSpeed = 105 * 0.20;
       } else if (isGhost) {
-        baseSpeed = 110 * speedRamp * 1.23;
+        baseSpeed = 105 * speedRamp * 1.23;
       } else {
-        baseSpeed = 110 * speedRamp;
+        baseSpeed = 105 * speedRamp;
       }
 
       it.x += (normX * baseSpeed + (isGhost ? 0 : perpX * wiggle)) * dt;
@@ -1438,11 +1713,19 @@
     // 2. 吸い込まれ中のアイテム・食べ物・敵が重ならないよう分離
     separateItems(cx, cy);
 
-    // 3. 接触・吸い込み判定
+    // 3. 接触・吸い込み・画面外通過判定
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
 
-      // 🐖 プレイヤーとの接触判定
+      // 🐌が画面を通りすぎて画面外に出たら消滅
+      if (it.type === "snail") {
+        if ((it.vx > 0 && it.x > W + 36) || (it.vx < 0 && it.x < -36)) {
+          items.splice(i, 1);
+          continue;
+        }
+      }
+
+      // プレイヤーとの接触判定
       const distToPlayer = Math.hypot(it.x - px, it.y - py);
       if (distToPlayer < PLAYER_HIT_RADIUS) {
         const def = emojiImages[it.type];
@@ -1454,7 +1737,7 @@
             shakeTime = now + 240;
             damageFlash = 1.0;
             hpT.textContent = hp;
-            hpBox.style.color = hp > 500 ? "#2ecc71" : hp > 200 ? "#f1c40f" : "#ff5252";
+            updateHpColor();
             fitHudToScreen();
 
             playHitSe();
@@ -1494,29 +1777,31 @@
         }
       }
 
-      // 🔮 魔法陣の中心に吸い込まれた判定
-      const distFromCenter = Math.hypot(it.x - cx, it.y - cy);
-      if (distFromCenter < DEVOUR_RADIUS) {
-        const isFood = (it.type === "meat" || it.type === "apple" || it.type === "carrot");
+      // 🔮 魔法陣の中心に吸い込まれた判定（🐌は吸い込まれない）
+      if (it.type !== "snail") {
+        const distFromCenter = Math.hypot(it.x - cx, it.y - cy);
+        if (distFromCenter < DEVOUR_RADIUS) {
+          const isFood = (it.type === "meat" || it.type === "apple" || it.type === "carrot");
 
-        if (isFood) {
-          hp = Math.max(0, hp - 100);
-          hpT.textContent = hp;
-          hpBox.style.color = hp > 500 ? "#2ecc71" : hp > 200 ? "#f1c40f" : "#ff5252";
-          fitHudToScreen();
-          shakeTime = now + 200;
-          damageFlash = 0.8;
-          playVortexDevourSe();
-          spawnItemParticles(cx, cy, "#8b5cf6");
-          addPopup("逃した! -100", cx, cy + 34, "#c084fc", 1.1);
+          if (isFood) {
+            hp = Math.max(0, hp - 100);
+            hpT.textContent = hp;
+            updateHpColor();
+            fitHudToScreen();
+            shakeTime = now + 200;
+            damageFlash = 0.8;
+            playVortexDevourSe();
+            spawnItemParticles(cx, cy, "#8b5cf6");
+            addPopup("逃した! -100", cx, cy + 34, "#c084fc", 1.1);
 
-          if (hp <= 0) {
-            items.splice(i, 1);
-            showGameOver("💀 ゲームオーバー 💀", "食べ物が魔法陣に吸い込まれ力尽きた…");
-            return;
+            if (hp <= 0) {
+              items.splice(i, 1);
+              showGameOver("💀 ゲームオーバー 💀", "食べ物が魔法陣に吸い込まれ力尽きた…");
+              return;
+            }
           }
+          items.splice(i, 1);
         }
-        items.splice(i, 1);
       }
     }
   }
@@ -1560,13 +1845,14 @@
     // 3. アイテム・敵
     for (const it of items) {
       const size = getItemSize(it.type);
-      drawEmoji(it.type, it.x, it.y, size, false, it.spin);
+      const flip = it.type === "snail" ? (it.vx > 0) : false;
+      drawEmoji(it.type, it.x, it.y, size, flip, it.spin);
     }
 
-    // 4. プレイヤー（🐖）
-    const pigAlpha = (gameState === "playing" && now < inv && Math.floor(now / 70) % 2 === 0) ? 0.35 : 1.0;
-    const pigBob = Math.sin(now / 120) * 2;
-    drawEmoji("pig", px, py, 40, facingRight, pigBob * 0.04, pigAlpha);
+    // 4. プレイヤー（選択中のモンスター）
+    const playerAlpha = (gameState === "playing" && now < inv && Math.floor(now / 70) % 2 === 0) ? 0.35 : 1.0;
+    const playerBob = Math.sin(now / 120) * 2;
+    drawEmoji(selectedMonster.key, px, py, 40, facingRight, playerBob * 0.04, playerAlpha);
 
     // 5. パーティクル
     for (let i = particles.length - 1; i >= 0; i--) {
